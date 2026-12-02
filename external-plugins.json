@@ -1,0 +1,18 @@
+[
+  {
+    "name": "dev-journal",
+    "repo": "anotherbuginthecode/dev-journal",
+    "skills": ["./dev-journal"],
+    "category": "productivity",
+    "description": "Turns your Claude Code sessions for the day into a dev-journal entry - what you were after, what you got, what you learned, dead ends, and ideas for posts - saved to Notion, a local file, or the chat.",
+    "usage": "/dev-journal:dev-journal [today|session|YYYY-MM-DD|setup|config] [--to notion|file:<path>|chat] [--all-projects]"
+  },
+  {
+    "name": "fde-journal",
+    "repo": "anotherbuginthecode/fde-journal",
+    "skills": ["./fde-journal"],
+    "category": "productivity",
+    "description": "Turns past client projects into short, anonymized case studies written from a Forward Deployed Engineer point of view, from the proposal, the technical annex, and the git history.",
+    "usage": "/fde-journal:fde-journal init [slug|demo] | analyze <slug> | write <slug> | portfolio | status"
+  }
+]
