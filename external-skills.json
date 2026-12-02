@@ -1,0 +1,16 @@
+[
+  {
+    "name": "dev-journal",
+    "repo": "anotherbuginthecode/dev-journal",
+    "ref": "2dd98e47527e7762fa262ab67f705572cbb148eb",
+    "path": "dev-journal",
+    "category": "productivity"
+  },
+  {
+    "name": "fde-journal",
+    "repo": "anotherbuginthecode/fde-journal",
+    "ref": "60579242191945086fca426ee7a1f81ade0a6129",
+    "path": "fde-journal",
+    "category": "productivity"
+  }
+]

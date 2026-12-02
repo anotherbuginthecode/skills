@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "destination": "file",
+  "language": "auto",
+  "file": {
+    "path": "~/dev-journal/"
+  },
+  "notion": {
+    "database_id": null,
+    "data_source_id": null,
+    "url": null,
+    "parent_page": null
+  },
+  "content": {
+    "enabled": true,
+    "profile_files": ["~/.claude/dev-journal/content-profile.md"],
+    "instructions": ""
+  },
+  "retro_questions": [
+    "What broke?",
+    "What did I decide, and why?",
+    "What did I explain or ask more than once?",
+    "Which number surprised me?",
+    "What would I tell myself a month ago?"
+  ]
+}

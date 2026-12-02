@@ -1,0 +1,7 @@
+# fde-journal workspace settings. See references/workspace.md in the skill.
+author:
+  name: ""                                  # optional: how interview questions address you; never written to out/
+market: ""                                  # who could recognise a customer, e.g. "the Italian enterprise market"; empty = the customer's sector and region
+target_role: "Forward Deployed Engineer"    # the role your case studies are written for
+output_language: en                         # language of out/ files; banned-word check runs only for en
+max_words: 1200                             # cap per case study, frontmatter and Mermaid excluded
