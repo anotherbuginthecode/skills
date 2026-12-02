@@ -11,6 +11,34 @@
       "name": "anotherbuginthecode-skills",
       "description": "All of Alessandro Mangone's Claude Code skills, bundled into one plugin. See the skills table below for what each one does.",
       "source": "./plugins/anotherbuginthecode-skills"
+    },
+    {
+      "name": "dev-journal",
+      "description": "Turns your Claude Code sessions for the day into a dev-journal entry - what you were after, what you got, what you learned, dead ends, and ideas for posts - saved to Notion, a local file, or the chat.",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/anotherbuginthecode/dev-journal.git"
+      },
+      "strict": false,
+      "skills": [
+        "./dev-journal"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/anotherbuginthecode/dev-journal"
+    },
+    {
+      "name": "fde-journal",
+      "description": "Turns past client projects into short, anonymized case studies written from a Forward Deployed Engineer point of view, from the proposal, the technical annex, and the git history.",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/anotherbuginthecode/fde-journal.git"
+      },
+      "strict": false,
+      "skills": [
+        "./fde-journal"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/anotherbuginthecode/fde-journal"
     }
   ]
 }

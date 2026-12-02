@@ -9,9 +9,16 @@ Alessandro Mangone's personal [Claude Code](https://claude.com/claude-code) skil
 /plugin install anotherbuginthecode-skills@anotherbuginthecode
 ```
 
-This installs every skill in the table below at once, each as
-`/anotherbuginthecode-skills:<skill-name>` - see the "How to use" column for
-the exact command and arguments.
+This installs every skill in the tables below at once, except the
+"Standalone" ones, each as `/anotherbuginthecode-skills:<skill-name>` - see
+the "How to use" column for the exact command and arguments.
+
+Standalone skills live in their own repository and are separate plugins in
+the same marketplace. Install each one on its own, for example:
+
+```
+/plugin install dev-journal@anotherbuginthecode
+```
 
 ### Any coding agent (Claude Code, Codex, ...), globally
 
@@ -35,6 +42,9 @@ renaming, or removing a skill. Skills installed this way are invoked without
 the plugin prefix (`/review`, `$review` in Codex); don't also keep the Claude
 plugin installed or Claude Code will list each skill twice.
 
+`install_global.py` covers the skills in this repo only. For a standalone
+skill, clone its repository and follow its README.
+
 ## Repository structure
 
 This repo keeps two trees, generated from one source of truth:
@@ -42,7 +52,9 @@ This repo keeps two trees, generated from one source of truth:
 - **`skills/<category>/<skill-name>/`** - the source of truth. This is where skills are written and edited, organized by category for anyone browsing the repo.
 - **`plugins/anotherbuginthecode-skills/`** and **`.claude-plugin/marketplace.json`** - generated. A Claude Code plugin marketplace requires each skill's `SKILL.md` to live under `<plugin-root>/skills/<skill-name>/SKILL.md`, which a two-level `skills/<category>/<skill-name>/` tree can't satisfy directly. `scripts/sync_plugins.py` bridges the two: it bundles every skill from `skills/` into the single `anotherbuginthecode-skills` plugin (one install gets everything, and every skill's slash command reads `/anotherbuginthecode-skills:<skill-name>`), and regenerates `marketplace.json` and the skills table below.
 
-Never hand-edit `plugins/`, `.claude-plugin/marketplace.json`, or the table below - after adding, renaming, or editing a skill under `skills/`, run:
+A skill that grows into its own repository (tests, examples, its own README) moves out of `skills/` and gets an entry in **`external-plugins.json`** instead: repo, skill folders, category, description, and usage. The sync script turns each entry into a marketplace plugin that installs straight from that repository, and into a row of the "Standalone" table.
+
+Never hand-edit `plugins/`, `.claude-plugin/marketplace.json`, or the table below - after adding, renaming, or editing a skill under `skills/`, or changing `external-plugins.json`, run:
 
 ```
 python3 scripts/sync_plugins.py
@@ -69,11 +81,14 @@ Skills under `skills/deprecated/` and `skills/in-progress/` are excluded from th
 | `review` | Uses a fresh agent to review an implementation change without editing it. Checks behavior, security, regressions, complexity, tests, docs, and missing proof. Use for code, PR, diff, security, second-opinion, or pre-merge reviews. | `/anotherbuginthecode-skills:review [diff, branch, commit, PR, or file path]` |
 | `task-to-pr` | Completes one or more tasks. Creates one tested and reviewed pull request for each task. Use to implement, build, fix, or deliver tasks, tickets, pull requests, or a milestone. | `/anotherbuginthecode-skills:task-to-pr <tasks, tickets, pull requests, or milestone>` |
 
-### Productivity
+### Standalone
 
-| Skill | Description | How to use |
-| --- | --- | --- |
-| `dev-journal` | Turns today's Claude Code sessions in the current folder (or one session, a past day, or every project) into a dev-journal entry - what was sought, what was achieved, what was learned, dead ends, and ideas for posts, blogs, and further exploration - and saves it to Notion, a local .md/.txt file, or the chat. Reads Claude Code transcripts only. Invoked explicitly via /dev-journal, not triggered automatically. | `/anotherbuginthecode-skills:dev-journal [today\|session\|YYYY-MM-DD\|setup\|config] [--to notion\|file:<path>\|chat] [--all-projects]` |
+Skills with their own repository, tests, and documentation. Each is a separate plugin in this marketplace.
+
+| Skill | Description | Install | How to use |
+| --- | --- | --- | --- |
+| [`dev-journal`](https://github.com/anotherbuginthecode/dev-journal) | Turns your Claude Code sessions for the day into a dev-journal entry - what you were after, what you got, what you learned, dead ends, and ideas for posts - saved to Notion, a local file, or the chat. | `/plugin install dev-journal@anotherbuginthecode` | `/dev-journal:dev-journal [today\|session\|YYYY-MM-DD\|setup\|config] [--to notion\|file:<path>\|chat] [--all-projects]` |
+| [`fde-journal`](https://github.com/anotherbuginthecode/fde-journal) | Turns past client projects into short, anonymized case studies written from a Forward Deployed Engineer point of view, from the proposal, the technical annex, and the git history. | `/plugin install fde-journal@anotherbuginthecode` | `/fde-journal:fde-journal init [slug\|demo] \| analyze <slug> \| write <slug> \| portfolio \| status` |
 
 <!-- SKILLS_TABLE:END -->
 
