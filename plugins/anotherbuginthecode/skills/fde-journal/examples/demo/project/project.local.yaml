@@ -1,0 +1,31 @@
+# Fictional demo project. Every name below is invented.
+slug: demo
+client_real_name: "Vellmora Logistica S.r.l."
+client_public_description: "a mid-size European freight forwarder"
+period: "2023-03 / 2023-11"
+
+sources:
+  repos: []          # the demo repo is built into inputs/repo/freight-reader/ by init demo
+  proposal: []       # inputs/proposal/proposal.md is picked up automatically
+  annex: []          # inputs/annex/annex.md is picked up automatically
+  extras: []
+
+role_phases:
+  - from: "2023-03"
+    to: "2023-07"
+    mode: hands-on
+    role: "Developer and architect"
+    team_size: 1
+  - from: "2023-08"
+    to: "2023-11"
+    mode: lead
+    role: "Tech lead, customer-facing"
+    team_size: 3
+    responsibilities: "architecture decisions, code review, weekly calls with the back-office lead, release planning"
+
+my_git_identities:
+  - "jane.doe@studio.example"
+  - "Jane Doe"
+
+notes: |
+  Demo only. The author is "Jane Doe", a fictional engineer at a fictional studio.

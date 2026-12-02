@@ -1,0 +1,12 @@
+# Words and phrases banned from out/ and portfolio/ (English output only).
+# One per line, matched case-insensitively as whole words. Lines starting with # are ignored.
+proven
+leveraged
+leveraging
+spearheaded
+seamless
+seamlessly
+robust
+cutting-edge
+game-changer
+game changer

@@ -1,0 +1,13 @@
+# Client material never leaves this machine: everything inside a project is
+# ignored except its anonymized out/ folder.
+projects/*/*
+!projects/*/out/
+# Belt and braces, wherever these files end up.
+**/redact.txt
+**/pseudonyms.tsv
+**/pseudonyms.yaml
+**/project.local.yaml
+**/work/
+**/inputs/
+.fde-journal/
+.DS_Store

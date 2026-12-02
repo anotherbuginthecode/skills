@@ -1,0 +1,4 @@
+# projects/<slug>/redact.txt. Never committed.
+# One sensitive term per line, matched case-insensitively and ignoring accents:
+# client names and abbreviations, codenames, people, internal systems, domains,
+# hostnames. Lines starting with # are ignored. Add at least one term.

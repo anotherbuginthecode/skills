@@ -1,0 +1,11 @@
+# Fictional demo project: sensitive terms.
+Vellmora
+Vellmora Logistica
+vellmora.example
+Giulia Ferrandi
+Marco Toselli
+Project Lanterna
+Lanterna
+ARGO ERP
+argo-prod
+vl-invoices-prod

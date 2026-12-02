@@ -1,0 +1,33 @@
+# projects/<slug>/project.local.yaml. Never committed. Format: references/workspace.md in the skill.
+slug: SLUG
+client_real_name: ""                        # the client's real name; checked by the redaction script
+client_public_description: ""               # how the client appears in out/, e.g. "a large European retailer"
+period: ""                                  # e.g. "2023-03 / 2024-01"
+
+# Where the material lives. Local paths only: absolute, starting with ~, or
+# relative to this project folder. Every entry is optional, but at least one
+# repo or document is needed. Anything copied into inputs/<kind>/ is used too,
+# and each folder in inputs/repo/ counts as one repo.
+sources:
+  repos: []
+    # - name: backend
+    #   path: "~/work/clients/acme/acme-backend"   # read in place, never modified
+  proposal: []                              # files or folders, e.g. "~/Documents/acme/proposal.pdf"
+  annex: []                                 # technical annex
+  extras: []                                # optional: PR/review exports, tracker exports
+
+# How your role changed during the project. Commits are read against these
+# phases: fewer commits in a "lead" phase are expected, not a smaller contribution.
+role_phases: []
+  # - from: "2023-03"
+  #   to: "2023-07"
+  #   mode: hands-on                        # hands-on | mixed | lead
+  #   role: "Developer and architect"
+  #   team_size: 3
+  #   responsibilities: ""                  # optional
+
+# Every identity you committed or merged under (emails, display names).
+my_git_identities: []
+
+notes: |
+  Anything worth knowing that is not in the material.

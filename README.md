@@ -6,18 +6,20 @@ Alessandro Mangone's personal [Claude Code](https://claude.com/claude-code) skil
 
 ```
 /plugin marketplace add anotherbuginthecode/skills
-/plugin install anotherbuginthecode-skills@anotherbuginthecode
+/plugin install anotherbuginthecode@anotherbuginthecode
 ```
 
-This installs every skill in the tables below at once, except the
-"Standalone" ones, each as `/anotherbuginthecode-skills:<skill-name>` - see
-the "How to use" column for the exact command and arguments.
+This installs every skill in the tables below at once, each as
+`/anotherbuginthecode:<skill-name>` - see the "How to use" column for the
+exact command and arguments.
 
-Standalone skills live in their own repository and are separate plugins in
-the same marketplace. Install each one on its own, for example:
+Installed before 0.6.0, when the plugin was called `anotherbuginthecode-skills`?
+Switch with:
 
 ```
-/plugin install dev-journal@anotherbuginthecode
+/plugin marketplace update anotherbuginthecode
+/plugin uninstall anotherbuginthecode-skills@anotherbuginthecode
+/plugin install anotherbuginthecode@anotherbuginthecode
 ```
 
 ### Any coding agent (Claude Code, Codex, ...), globally
@@ -42,19 +44,22 @@ renaming, or removing a skill. Skills installed this way are invoked without
 the plugin prefix (`/review`, `$review` in Codex); don't also keep the Claude
 plugin installed or Claude Code will list each skill twice.
 
-`install_global.py` covers the skills in this repo only. For a standalone
-skill, clone its repository and follow its README.
+`install_global.py` covers the skills under `skills/` only. For a linked
+skill that lives in its own repository, clone that repository and follow its
+README.
 
 ## Repository structure
 
-This repo keeps two trees, generated from one source of truth:
+The plugin is built from two sources:
 
-- **`skills/<category>/<skill-name>/`** - the source of truth. This is where skills are written and edited, organized by category for anyone browsing the repo.
-- **`plugins/anotherbuginthecode-skills/`** and **`.claude-plugin/marketplace.json`** - generated. A Claude Code plugin marketplace requires each skill's `SKILL.md` to live under `<plugin-root>/skills/<skill-name>/SKILL.md`, which a two-level `skills/<category>/<skill-name>/` tree can't satisfy directly. `scripts/sync_plugins.py` bridges the two: it bundles every skill from `skills/` into the single `anotherbuginthecode-skills` plugin (one install gets everything, and every skill's slash command reads `/anotherbuginthecode-skills:<skill-name>`), and regenerates `marketplace.json` and the skills table below.
+- **`skills/<category>/<skill-name>/`** - skills written in this repo, organized by category for anyone browsing it.
+- **`external-skills.json`** - skills that grew into their own repository (tests, examples, their own README), such as `dev-journal` and `fde-journal`. Each entry gives the repo, the skill folder in it, a category, and `ref`: the commit to ship, as a full sha.
 
-A skill that grows into its own repository (tests, examples, its own README) moves out of `skills/` and gets an entry in **`external-plugins.json`** instead: repo, skill folders, category, description, and usage. The sync script turns each entry into a marketplace plugin that installs straight from that repository, and into a row of the "Standalone" table.
+**`plugins/anotherbuginthecode/`** and **`.claude-plugin/marketplace.json`** are generated from them. A Claude Code plugin needs each skill's `SKILL.md` under `<plugin-root>/skills/<skill-name>/SKILL.md`, and it can only come from one repository, so neither a two-level `skills/<category>/<skill-name>/` tree nor skills spread across repositories can be a plugin directly. `scripts/sync_plugins.py` bridges this: it copies every skill from `skills/`, checks out each external skill at its `ref` (cached in `.cache/external/`, not committed) and copies it too, all into the single `anotherbuginthecode` plugin, so one install gets everything and every command reads `/anotherbuginthecode:<skill-name>`. It also regenerates `marketplace.json` and the skills table below.
 
-Never hand-edit `plugins/`, `.claude-plugin/marketplace.json`, or the table below - after adding, renaming, or editing a skill under `skills/`, or changing `external-plugins.json`, run:
+To ship a newer version of an external skill, set its `ref` to the new commit and re-run the sync. It prints the old and new commit and a compare link for each external skill that changed.
+
+Never hand-edit `plugins/`, `.claude-plugin/marketplace.json`, or the table below - after adding, renaming, or editing a skill under `skills/`, or changing `external-skills.json`, run:
 
 ```
 python3 scripts/sync_plugins.py
@@ -70,25 +75,25 @@ Skills under `skills/deprecated/` and `skills/in-progress/` are excluded from th
 
 | Skill | Description | How to use |
 | --- | --- | --- |
-| `architecture` | Creates or updates root ARCHITECTURE.md from verified implementation. Use when a repository needs current architecture documentation or a structural change made it stale. Use design for proposed systems or changes. | `/anotherbuginthecode-skills:architecture [repository or existing ARCHITECTURE.md]` |
-| `architecture-review` | Reviews a technical proposal before implementation. Use for designs, RFCs, ADRs, architecture proposals, and issues that define how a system change should work. Finds material ambiguity and flaws in correctness, scalability, performance, security, operations, and proof. | `/anotherbuginthecode-skills:architecture-review [technical proposal, design, RFC, ADR, or issue]` |
-| `design` | Writes a proposed design covering requirements, user experience, technical choices, and proof. Use when important product or technical choices must be settled before coding. Use architecture to document an implemented system. | `/anotherbuginthecode-skills:design <feature, problem, or brief>` |
-| `improve` | Makes existing code easier to understand without changing behavior. Use to simplify structure, remove duplication or dead code, improve names, or remove unnecessary abstractions. | `/anotherbuginthecode-skills:improve [code, files, diff, branch, or improvement focus]` |
-| `new-project` | Bootstraps a new GitHub repository with the process structure this user's projects use to be managed autonomously by AI agents - .gitignore, issue/PR templates, AGENTS.md policy, PRODUCT.md skeleton, GitHub labels, a Projects v2 board, and committed .claude/settings.json. Invoked explicitly via /new-project, not triggered automatically. | `/anotherbuginthecode-skills:new-project [repo name, short project description]` |
-| `next-issue` | Coordinates one iteration of the delivery loop: resumes or picks the next ready GitHub issue for an area, delivers it through /task-to-pr, applies the board's autonomy rules, and ends with a LOOP_STATUS line. Use to drive implementation one issue per fresh context. | `/anotherbuginthecode-skills:next-issue <area: infra\|backend\|frontend\|security\|docs>` |
-| `plan` | Turns an approved design or decided brief into ordered tasks for separate agent runs. Use for implementation tasks, tracker tickets, or useful milestones. Do not use for one coding task or its short execution outline. | `/anotherbuginthecode-skills:plan <design, brief, issue, or request>` |
-| `project-board` | Sets up issue organization for the current GitHub repository - explores the codebase to infer area labels (area:frontend, area:backend, area:ai, area:infra, ...), confirms the label set with the user, then creates the labels and a linked Projects v2 board (Todo -> In Progress -> In Review -> Needs human -> Done) with Board/Up next/My inbox/Supervised views. Invoked explicitly via /project-board, not triggered automatically. | `/anotherbuginthecode-skills:project-board` |
-| `review` | Uses a fresh agent to review an implementation change without editing it. Checks behavior, security, regressions, complexity, tests, docs, and missing proof. Use for code, PR, diff, security, second-opinion, or pre-merge reviews. | `/anotherbuginthecode-skills:review [diff, branch, commit, PR, or file path]` |
-| `task-to-pr` | Completes one or more tasks. Creates one tested and reviewed pull request for each task. Use to implement, build, fix, or deliver tasks, tickets, pull requests, or a milestone. | `/anotherbuginthecode-skills:task-to-pr <tasks, tickets, pull requests, or milestone>` |
+| `architecture` | Creates or updates root ARCHITECTURE.md from verified implementation. Use when a repository needs current architecture documentation or a structural change made it stale. Use design for proposed systems or changes. | `/anotherbuginthecode:architecture [repository or existing ARCHITECTURE.md]` |
+| `architecture-review` | Reviews a technical proposal before implementation. Use for designs, RFCs, ADRs, architecture proposals, and issues that define how a system change should work. Finds material ambiguity and flaws in correctness, scalability, performance, security, operations, and proof. | `/anotherbuginthecode:architecture-review [technical proposal, design, RFC, ADR, or issue]` |
+| `design` | Writes a proposed design covering requirements, user experience, technical choices, and proof. Use when important product or technical choices must be settled before coding. Use architecture to document an implemented system. | `/anotherbuginthecode:design <feature, problem, or brief>` |
+| `improve` | Makes existing code easier to understand without changing behavior. Use to simplify structure, remove duplication or dead code, improve names, or remove unnecessary abstractions. | `/anotherbuginthecode:improve [code, files, diff, branch, or improvement focus]` |
+| `new-project` | Bootstraps a new GitHub repository with the process structure this user's projects use to be managed autonomously by AI agents - .gitignore, issue/PR templates, AGENTS.md policy, PRODUCT.md skeleton, GitHub labels, a Projects v2 board, and committed .claude/settings.json. Invoked explicitly via /new-project, not triggered automatically. | `/anotherbuginthecode:new-project [repo name, short project description]` |
+| `next-issue` | Coordinates one iteration of the delivery loop: resumes or picks the next ready GitHub issue for an area, delivers it through /task-to-pr, applies the board's autonomy rules, and ends with a LOOP_STATUS line. Use to drive implementation one issue per fresh context. | `/anotherbuginthecode:next-issue <area: infra\|backend\|frontend\|security\|docs>` |
+| `plan` | Turns an approved design or decided brief into ordered tasks for separate agent runs. Use for implementation tasks, tracker tickets, or useful milestones. Do not use for one coding task or its short execution outline. | `/anotherbuginthecode:plan <design, brief, issue, or request>` |
+| `project-board` | Sets up issue organization for the current GitHub repository - explores the codebase to infer area labels (area:frontend, area:backend, area:ai, area:infra, ...), confirms the label set with the user, then creates the labels and a linked Projects v2 board (Todo -> In Progress -> In Review -> Needs human -> Done) with Board/Up next/My inbox/Supervised views. Invoked explicitly via /project-board, not triggered automatically. | `/anotherbuginthecode:project-board` |
+| `review` | Uses a fresh agent to review an implementation change without editing it. Checks behavior, security, regressions, complexity, tests, docs, and missing proof. Use for code, PR, diff, security, second-opinion, or pre-merge reviews. | `/anotherbuginthecode:review [diff, branch, commit, PR, or file path]` |
+| `task-to-pr` | Completes one or more tasks. Creates one tested and reviewed pull request for each task. Use to implement, build, fix, or deliver tasks, tickets, pull requests, or a milestone. | `/anotherbuginthecode:task-to-pr <tasks, tickets, pull requests, or milestone>` |
 
-### Standalone
+### Productivity
 
-Skills with their own repository, tests, and documentation. Each is a separate plugin in this marketplace.
+| Skill | Description | How to use |
+| --- | --- | --- |
+| [`dev-journal`](https://github.com/anotherbuginthecode/dev-journal) | Turns today's Claude Code sessions in the current folder (or one session, a past day, or every project) into a dev-journal entry - what was sought, what was achieved, what was learned, dead ends, and ideas for posts, blogs, and further exploration - and saves it to Notion, a local .md/.txt file, or the chat. Reads Claude Code transcripts only. Invoked explicitly via /dev-journal, not triggered automatically. | `/anotherbuginthecode:dev-journal [today\|session\|YYYY-MM-DD\|setup\|config] [--to notion\|file:<path>\|chat] [--all-projects]` |
+| [`fde-journal`](https://github.com/anotherbuginthecode/fde-journal) | Use when the user asks to turn a past client project into a case study, write an anonymized portfolio entry from a repo and its proposal, prepare interview stories or CV bullets from past delivery work, or runs /fde-journal init, analyze, write, portfolio or status. Reads the proposal, technical annex and git history, interviews the user about what the material can't say, and writes a short Forward Deployed Engineer case study that passes an independent anonymization review and a deterministic redaction check before it reaches out/. | `/anotherbuginthecode:fde-journal init [slug\|demo] \| analyze <slug> \| write <slug> \| portfolio \| status` |
 
-| Skill | Description | Install | How to use |
-| --- | --- | --- | --- |
-| [`dev-journal`](https://github.com/anotherbuginthecode/dev-journal) | Turns your Claude Code sessions for the day into a dev-journal entry - what you were after, what you got, what you learned, dead ends, and ideas for posts - saved to Notion, a local file, or the chat. | `/plugin install dev-journal@anotherbuginthecode` | `/dev-journal:dev-journal [today\|session\|YYYY-MM-DD\|setup\|config] [--to notion\|file:<path>\|chat] [--all-projects]` |
-| [`fde-journal`](https://github.com/anotherbuginthecode/fde-journal) | Turns past client projects into short, anonymized case studies written from a Forward Deployed Engineer point of view, from the proposal, the technical annex, and the git history. | `/plugin install fde-journal@anotherbuginthecode` | `/fde-journal:fde-journal init [slug\|demo] \| analyze <slug> \| write <slug> \| portfolio \| status` |
+Linked skills live in their own repository, with its own docs, examples, and tests.
 
 <!-- SKILLS_TABLE:END -->
 
