@@ -73,7 +73,7 @@ Skills under `skills/deprecated/` and `skills/in-progress/` are excluded from th
 
 | Skill | Description | How to use |
 | --- | --- | --- |
-| `dev-journal` | Turns today's Claude Code sessions in the current folder (or one session, a past day, or every project) into a dev-journal entry - what was sought, what was achieved, what was learned, dead ends, and ideas for posts, blogs, and further exploration - and saves it to Notion, a local .md/.txt file, or the chat. Invoked explicitly via /dev-journal, not triggered automatically. | `/anotherbuginthecode-skills:dev-journal [today\|session\|YYYY-MM-DD] [--to notion\|file:<path>\|chat] [--all-projects]` |
+| `dev-journal` | Turns today's Claude Code sessions in the current folder (or one session, a past day, or every project) into a dev-journal entry - what was sought, what was achieved, what was learned, dead ends, and ideas for posts, blogs, and further exploration - and saves it to Notion, a local .md/.txt file, or the chat. Reads Claude Code transcripts only. Invoked explicitly via /dev-journal, not triggered automatically. | `/anotherbuginthecode-skills:dev-journal [today\|session\|YYYY-MM-DD\|setup\|config] [--to notion\|file:<path>\|chat] [--all-projects]` |
 
 <!-- SKILLS_TABLE:END -->
 
