@@ -2,6 +2,8 @@
 
 # Skills for Claude Code and Codex
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Test a product idea, diagnose a bug or review a pull request. With GitHub Projects, `/next-issue` can take one ready issue through implementation, independent review, CI and merge.
 
 [Install](#install) · [SDLC](#engineering-workflow) · [Estimates](#estimating-savings-and-effort) · [Board setup](#set-up-once) · [Priorities](#priorities-and-readiness) · [Delivery](#one-issue-per-invocation) · [Definition of Done](#what-counts-as-done) · [Release](#release-and-validation) · [All skills](#available-skills)
@@ -234,6 +236,10 @@ python3 -m unittest discover -s evals
 ```
 
 The [sync script](scripts/sync_plugins.py) rebuilds `plugins/anotherbuginthecode/`, `.claude-plugin/marketplace.json` and the command table above. Make changes at the source so they survive regeneration. See [Engineering evaluations](evals/engineering/README.md) and [Productivity evaluations](evals/productivity/README.md) for test scenarios.
+
+## License
+
+This collection is available under the [MIT License](LICENSE). The plugin includes the license and [third-party notices](THIRD_PARTY_NOTICES.md). Keep the applicable notices when redistributing skills.
 
 ## Credits
 

@@ -45,6 +45,13 @@ class SetupTest(unittest.TestCase):
                         for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
             self.assertEqual(files(skill), files(BUNDLE / skill.name), skill.name)
 
+    def test_plugin_license_and_notices(self):
+        plugin = BUNDLE.parent
+        manifest = json.loads((plugin / ".claude-plugin/plugin.json").read_text())
+        self.assertEqual(manifest["license"], "MIT")
+        for name in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
+            self.assertEqual((plugin / name).read_bytes(), (ROOT / name).read_bytes())
+
     def test_delivery_entrypoint_and_references(self):
         for root in (SKILLS, BUNDLE):
             self.assertFalse((root / "task-to-pr/SKILL.md").exists())

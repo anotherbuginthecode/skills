@@ -60,7 +60,7 @@ MARKETPLACE_OWNER = {"name": "Alessandro Mangone", "email": "alessandromangone.d
 # slash-command prefix (/<PLUGIN_NAME>:<skill-name>), so changing it changes
 # every installed skill's command.
 PLUGIN_NAME = "anotherbuginthecode"
-PLUGIN_VERSION = "0.10.0"
+PLUGIN_VERSION = "0.10.1"
 PLUGIN_DESCRIPTION = "All of Alessandro Mangone's Claude Code skills in one plugin, including the ones that live in their own repository. See the skills table in the README for what each one does."
 
 # Written next to the bundled skills so the next sync can say which external
@@ -252,12 +252,15 @@ def main() -> None:
 
     plugin_dir = PLUGINS_DIR / PLUGIN_NAME
     old_refs = previous_refs(plugin_dir)
+    notices = {name: (REPO_ROOT / name).read_bytes() for name in ("LICENSE", "THIRD_PARTY_NOTICES.md")}
 
     # plugins/ is fully derived - wipe and rebuild rather than patch, so a
     # renamed or removed skill can never leave a stale copy behind.
     if PLUGINS_DIR.exists():
         shutil.rmtree(PLUGINS_DIR)
     plugin_dir.mkdir(parents=True)
+    for name, contents in notices.items():
+        (plugin_dir / name).write_bytes(contents)
 
     skill_entries = [
         copy_skill(plugin_dir, category, skill_name, skill_dir)
@@ -275,6 +278,7 @@ def main() -> None:
         "name": PLUGIN_NAME,
         "description": PLUGIN_DESCRIPTION,
         "version": PLUGIN_VERSION,
+        "license": "MIT",
     }
     claude_plugin_dir = plugin_dir / ".claude-plugin"
     claude_plugin_dir.mkdir(parents=True, exist_ok=True)
