@@ -1,4 +1,4 @@
-![Skills — a pixel art ladybug on a chip beside a terminal cursor](assets/cover.png)
+![anotherbuginthecode skills — Bauhaus-inspired geometric banner](assets/cover.png)
 
 # Skills for Claude Code and Codex
 
