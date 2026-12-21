@@ -4,7 +4,7 @@
 
 Test a product idea, diagnose a bug or review a pull request. With GitHub Projects, `/next-issue` can take one ready issue through implementation, independent review, CI and merge.
 
-[Install](#install) · [SDLC](#engineering-workflow) · [Board setup](#set-up-once) · [Priorities](#priorities-and-readiness) · [Delivery](#one-issue-per-invocation) · [Definition of Done](#what-counts-as-done) · [Release](#release-and-validation) · [All skills](#available-skills)
+[Install](#install) · [SDLC](#engineering-workflow) · [Estimates](#estimating-savings-and-effort) · [Board setup](#set-up-once) · [Priorities](#priorities-and-readiness) · [Delivery](#one-issue-per-invocation) · [Definition of Done](#what-counts-as-done) · [Release](#release-and-validation) · [All skills](#available-skills)
 
 ## Engineering workflow
 
@@ -32,6 +32,20 @@ Start at the first unanswered question. Use one skill independently or follow a 
 The agent checks available evidence, groups independent questions into rounds and recommends an answer to each. It waits for your confirmation of the brief. The next step can be a design, a small experiment or a decision to stop.
 
 </details>
+
+### Estimating savings and effort
+
+Use [`/estimate`](skills/engineering/estimate/SKILL.md) on its own or after discovery when a decision depends on the business case. Describe the process, current drivers and target in plain language.
+
+```text
+/estimate We triage 1,200 requests a month at 10 minutes each.
+Can we cut hands-on time by 40% per month by month six?
+Estimate the pilot and rollout effort separately.
+```
+
+The baseline is 200 hours a month. The target requires saving 4 minutes per request on average. A pilot can measure eligibility, uptake, time retained and exception handling to test that target.
+
+In the [sample report](skills/engineering/estimate/examples/triage.md), 80% of requests qualify, 75% of those use the new flow and each attempt saves 6 minutes on average. That frees **72 hours against a target of 80**. Adoption would need to reach 800 of 960 eligible cases. The [calculator](skills/engineering/estimate/references/model.md) separates capacity from avoided spend, projects monthly cash flow and estimates [delivery effort](skills/engineering/estimate/references/effort.md) in person-days. The board stays unchanged.
 
 ### Other starting points
 
@@ -162,6 +176,7 @@ The plugin bundles the engineering workflow with [dev-journal](https://github.co
 | `audit` | Assess the health of an existing codebase or subsystem. Use for technical debt and maintenance priorities across revisions. Use review for one diff. | `/anotherbuginthecode:audit [architecture \| security \| performance \| dependencies \| maintainability \| testing \| documentation \| reliability] [scope]` |
 | `design` | Propose a feature or system change when consequential product or technical decisions remain. Use architecture for implemented systems. | `/anotherbuginthecode:design <feature, problem or brief>` |
 | `discover` | Interview the user to test a product idea, customer request or problem before committing to a solution. Use design for settled outcomes. | `/anotherbuginthecode:discover <idea, feedback or problem>` |
+| `estimate` | Build a business case from a use case, current workload and savings target. Estimate time, cash savings, adoption thresholds, ROI, payback and delivery effort. | `/anotherbuginthecode:estimate <use case, current drivers and savings target>` |
 | `improve` | Simplify existing code while preserving behavior. Use for focused refactoring, duplication, naming or dead code. | `/anotherbuginthecode:improve [files, diff or focus]` |
 | `investigate` | Diagnose a bug, regression, failing test or incident with evidence before proposing a fix. Use when the cause is unknown. | `/anotherbuginthecode:investigate <issue, symptom, failing test, trace or incident>` |
 | `new-project` | Bootstrap a new GitHub repository with policy, templates, labels and a linked Projects v2 board, or add CI to an initialized checkout. Explicit use only. | `/anotherbuginthecode:new-project [repo name, short description \| --ci]` |
@@ -189,7 +204,7 @@ Linked skills live in their own repository, with its own docs, examples, and tes
 ## Upgrading existing projects
 
 <details>
-<summary>Move an existing installation or project to 0.9.0</summary>
+<summary>Move an existing installation or project to 0.10.0</summary>
 
 Update the Claude Code plugin or refresh the checkout and rerun `python3 scripts/install_global.py`. The installer removes stale links managed by this repository. Keep the existing repository, board and approval restrictions.
 

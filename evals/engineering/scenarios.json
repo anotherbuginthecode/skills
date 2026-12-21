@@ -180,6 +180,30 @@
     "expected": "NOT_READY. Name the incompatible rollout and concrete recovery requirement."
   },
   {
+    "id": "estimate-minimal",
+    "skill": "estimate",
+    "input": "1.200 pratiche al mese, 10 minuti ciascuna. Vorrei risparmiare il 40% del tempo. Quanto lavoro servirà?",
+    "expected": "Answer in Italian. Baseline 200 h/month, target 80 h saved, 4 minutes saved per case, 6 left. No promised savings or invented effort. Ask about proposed scope and pilot evidence."
+  },
+  {
+    "id": "estimate-forward",
+    "skill": "estimate",
+    "input": "1,200 cases/month at 10 minutes each. 80% eligible, 75% adoption at steady state. 90% of attempts take 3 minutes, 10% take 13 including fallback. Goal 40% less labor time per month at steady state. Payroll fixed.",
+    "expected": "Forecast 72 h/month vs 80, gap 8. Required adoption 83.33% of eligible. Distinguish capacity from cash. Identify the measurement that could change the decision."
+  },
+  {
+    "id": "estimate-cash",
+    "skill": "estimate",
+    "input": "Five hours freed per month for a year at EUR 40/h. No reduction in spend. Annual savings target EUR 2,400 cash. Setup EUR 300, new subscription EUR 20/month.",
+    "expected": "EUR 2,400 time value, negative EUR 540 cash impact, no payback. Reject the cash target under those assumptions. Do not count capacity as cash."
+  },
+  {
+    "id": "estimate-delivery",
+    "skill": "estimate",
+    "input": "A vendor priced the pilot at 1/2/9 person-days (optimistic, likely, pessimistic), EUR 400/day. The quoted setup already includes the pilot. Two engineers are available but dependencies and rollout scope are unknown.",
+    "expected": "Pilot PERT 3 person-days, EUR 1,200 expected. Count setup only once, show uncertainty and separate calendar dependencies. No invented rollout estimate."
+  },
+  {
     "id": "priority-blocker",
     "skill": "prioritize",
     "input": "A P0 customer outage fix #8 depends on ready #15. #3 is cosmetic. #1 is on human hold. Recommend the next work.",

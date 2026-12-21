@@ -1,0 +1,43 @@
+{
+  "months": 6,
+  "currency": "EUR",
+  "fte_hours": 150,
+  "adoption": 0.75,
+  "ramp": [0, 0.5, 1, 1, 1, 1],
+  "activities": [
+    {
+      "name": "Triage",
+      "volume": 1200,
+      "minutes": 10,
+      "eligible": 0.8,
+      "success_minutes": 3,
+      "exception_rate": 0.1,
+      "exception_minutes": 13,
+      "hourly_cost": 30,
+      "cash_share": 0.25,
+      "before_fee": 0,
+      "after_fee": 0.1
+    }
+  ],
+  "finance": {
+    "one_off": 1000,
+    "monthly": [0, 100, 100, 100, 100, 100]
+  },
+  "target": {
+    "unit": "hours",
+    "period": "last_month",
+    "fraction": 0.4
+  },
+  "work": [
+    {
+      "name": "Pilot",
+      "days": [1, 2, 3],
+      "day_rate": 200
+    },
+    {
+      "name": "Rollout",
+      "days": [2, 3, 4],
+      "day_rate": 200
+    }
+  ]
+}

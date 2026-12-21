@@ -4,7 +4,7 @@
 
 From the repository root run `python3 -m unittest discover -s evals/engineering -v`.
 Requires Python 3.9+, Bash and jq. The suite exercises the bootstrap, generated CI test step, plan approvals,
-priority previews and updates, completion evidence and bundle integrity.
+priority previews and updates, completion evidence, savings projections, effort estimates and bundle integrity.
 GitHub writes are simulated. No live project or model calls are required.
 
 ## Instruction size
