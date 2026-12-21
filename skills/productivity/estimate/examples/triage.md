@@ -24,7 +24,9 @@ In the base case, 324 hours × EUR 30/hour values capacity at EUR 9,720. Assume 
 
 ### What would change the decision?
 
-Extending month six unchanged through month twelve gives 756 hours saved in year one. EUR 5,670 in avoided overtime less EUR 2,856 of costs yields EUR 2,814 net and 98.5% ROI. Recovering those costs requires at least 4,553 successes in 7,560 attempts, about 60.2%. Meeting the time target is harder. At the assumed 90% success rate, 83⅓% of eligible cases need to adopt the flow.
+Extending month six unchanged through month twelve gives 756 hours saved in year one. EUR 5,670 in avoided overtime less EUR 2,856 of costs yields EUR 2,814 net and 98.5% ROI. At 75% adoption, recovering those costs requires at least 4,553 successes in 7,560 attempts, about 60.2%.
+
+Holding success at 90% instead, cost recovery requires 53.42% adoption over six months or 32.05% over twelve. Meeting the monthly time target is harder. It requires adoption by 83⅓% of eligible cases.
 
 The three largest cash effects in these one-at-a-time checks are the fraction of time replacing paid overtime (0–50% gives −EUR 1,824 to EUR 3,036 over six months), adoption (60–90% gives EUR 185–1,027) and eligibility (70–90% gives EUR 343–869). Check payroll records and the classification of excluded cases before relying on these ranges.
 

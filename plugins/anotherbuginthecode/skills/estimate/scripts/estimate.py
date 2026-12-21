@@ -83,17 +83,22 @@ def round_up(x):
     return round(x) if math.isclose(x, round(x), rel_tol=1e-12) else math.ceil(x)
 
 
-def success_threshold(successes, attempts, unit_gain, net, days):
+def success_threshold(successes, attempts, unit_gain, net, active_months):
     """Solve for successful attempts with the other activities held fixed."""
     if attempts <= 0 or unit_gain <= 0:
         return None
-    needed = max(0, successes - net / unit_gain)
+    # Avoid rounding a cancellation residue up to a whole success per day.
+    margin = net / unit_gain
+    needed = 0 if meets(margin, successes) else successes - margin
     minimum = round_up(needed)
     result = dict(min_successes=minimum, min_rate=needed / attempts,
                   reachable=meets(attempts, minimum))
-    if days:
+    if active_months:
+        days = sum(days for days, _ in active_months)
         result["per_day"] = round_up(needed / days)
         result["daily_rate"] = result["per_day"] * days / attempts
+        result["daily_reachable"] = all(meets(volume, result["per_day"] * days)
+                                        for days, volume in active_months)
     return result
 
 
@@ -164,6 +169,9 @@ def cash_summary(rows, total, one_off):
     total["incremental_cost"] = investment
     total["gross_cash_avoided"] = total["net_cash"] + investment
     total["roi"] = total["net_cash"] / investment if investment else None
+    slope = total["variable_cash_at_full_adoption"]
+    total["break_even_adoption"] = total["fixed_cash"] / slope if slope > 0 else None
+    total["break_even_reachable"] = slope > 0 and meets(slope, total["fixed_cash"])
     monthly_net = rows[-1]["net_cash"]
     total["payback_months_at_final_rate"] = one_off / monthly_net if monthly_net > 0 and one_off else None
     # First month-end with costs recovered through the end of the horizon.
@@ -204,11 +212,11 @@ def project(data, monthly=False):
                        fixed_cash=recurring[i], added_variable_cost=0)
 
     activities = {}
-    unit_gains = {}
+    thresholds = {}
     days = None
     if "operating_days" in data:
-        days = sum(series(data["operating_days"], count, "operating_days"))
-        require(days > 0, "positive operating days required")
+        days = series(data["operating_days"], count, "operating_days")
+        require(sum(days) > 0, "positive operating days required")
     for task in named_rows(data["activities"]):
         required = "name volume minutes eligible success_minutes exception_rate"
         if cash:
@@ -230,9 +238,13 @@ def project(data, monthly=False):
             before = number(task["before_fee"], "before_fee")
             after = number(task["after_fee"], "after_fee")
         saved = attempts = 0
+        active_months = []
         for i, row in enumerate(rows):
             attempted = volumes[i] * eligible * ramp[i]
             attempts += attempted * adoption
+            if days and attempted * adoption > 0:
+                require(days[i] > 0, "attempts require operating days")
+                active_months.append((days[i], attempted * adoption))
             hours = attempted * (minutes - retained) / 60
             saved += hours * adoption
             row["baseline_hours"] += volumes[i] * minutes / 60
@@ -252,7 +264,7 @@ def project(data, monthly=False):
         if "hourly_cost" in task:
             result["time_value"] = saved * rate
         if cash and "exception_minutes" in task:
-            unit_gains[task["name"]] = (fallback - success) * rate * share / 60
+            thresholds[task["name"]] = ((fallback - success) * rate * share / 60, active_months)
         activities[task["name"]] = result
 
     for row in rows:
@@ -270,10 +282,10 @@ def project(data, monthly=False):
 
     if cash:
         cash_summary(rows, total, one_off)
-        for name, gain in unit_gains.items():
+        for name, (gain, active_months) in thresholds.items():
             item = activities[name]
             item["break_even"] = success_threshold(item["successful"], item["attempted"],
-                                                   gain, total["net_cash"], days)
+                                                   gain, total["net_cash"], active_months)
 
     result = dict(months=count, activities=activities, total=total, last_month=rows[-1])
     if currency:

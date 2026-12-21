@@ -40,7 +40,9 @@ Run 12 months from investment for first-year ROI. For a separate capacity-value 
 
 For level monthly costs the gross monthly hurdle is `recurring + one_off / months`. For each activity the calculator holds other rows, volume, adoption, attempt fees and ramp fixed. One more success replaces a fallback. Its incremental value is `(exception_minutes − success_minutes) × hourly_cost × cash_share / 60`. Subtract horizon net divided by this value from projected successes to find the required successes, floored at zero. Supply full fallback time even at assumed perfect success to enable this test.
 
-Report the continuous share of attempts, minimum whole successes over the horizon and, if relevant, a daily quota rounded up. The rounded daily rate can exceed the continuous threshold. Flag infeasible quotas. A null threshold signals no attempts, an unknown fallback or no positive marginal gain. Check quality independently.
+Report the continuous share of attempts and the whole successes required over the horizon. For a uniform daily quota round up across operating days of months with attempts. `daily_rate` compares the quota to average daily attempts. `daily_reachable` checks the quota against each active month's capacity. Flag impossible quotas even if the horizon target is achievable. A null threshold signals no attempts, an unknown fallback or no positive marginal gain. Check quality independently.
+
+Separately, `break_even_adoption` divides fixed costs including setup by the net variable benefit at full adoption under the same ramp. This holds success and fallback rates fixed. A null value means no positive variable benefit. Compare the required adoption for this cost recovery with the adoption needed for the savings target.
 
 ### Target and sensitivity
 

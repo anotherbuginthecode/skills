@@ -41,17 +41,44 @@ class EstimateTests(unittest.TestCase):
         threshold = row["break_even"]
         self.assertEqual(threshold["min_successes"], 2432)
         self.assertAlmostEqual(threshold["min_rate"], 2431.2 / 3240)
-        self.assertEqual(threshold["per_day"], 21)
+        self.assertEqual(threshold["per_day"], 25)
+        self.assertFalse(threshold["daily_reachable"])  # only 18 attempts/day in month two
+        self.assertTrue(threshold["reachable"])
+        self.assertAlmostEqual(out["total"]["break_even_adoption"], 1500 / 2808)
+        self.assertTrue(out["total"]["break_even_reachable"])
         self.assertAlmostEqual(out["total"]["payback_months_at_final_rate"], 1000 / 368)
         self.task["exception_rate"] = 1 - threshold["min_rate"]
         self.assertAlmostEqual(estimate.project(self.case)["total"]["net_cash"], 0)
 
     def test_break_even_infeasible_or_not_identifiable(self):
         self.case["finance"]["one_off"] = 50000
-        item = estimate.project(self.case)["activities"]["Triage"]
+        report = estimate.project(self.case)
+        item = report["activities"]["Triage"]
+        self.assertFalse(report["total"]["break_even_reachable"])
+        self.assertGreater(report["total"]["break_even_adoption"], 1)
         self.assertFalse(item["break_even"]["reachable"])
         self.task["cash_share"] = 0
         self.assertIsNone(estimate.project(self.case)["activities"]["Triage"]["break_even"])
+        self.assertIsNone(estimate.project(self.case)["total"]["break_even_adoption"])
+
+    def test_fee_savings_alone_cover_fixed_costs(self):
+        self.case.update(months=1, operating_days=20, ramp=1, adoption=1,
+                         finance=dict(one_off=0, monthly=30))
+        self.task.update(volume=30, eligible=1, exception_rate=0, success_minutes=0, exception_minutes=10,
+                         hourly_cost=25, cash_share=1, before_fee=1, after_fee=0)
+        threshold = estimate.project(self.case)["activities"]["Triage"]["break_even"]
+        self.assertEqual(threshold["min_successes"], 0)
+        self.assertEqual(threshold["per_day"], 0)
+        self.assertTrue(threshold["daily_reachable"])
+        self.task["exception_rate"] = 1
+        self.assertEqual(estimate.project(self.case)["total"]["net_cash"], 0)
+
+    def test_daily_rounding_can_make_a_feasible_total_infeasible(self):
+        result = estimate.success_threshold(21, 21, 40, 10, [(20, 21)])
+        self.assertTrue(result["reachable"])
+        self.assertEqual(result["min_successes"], 21)
+        self.assertEqual(result["per_day"], 2)
+        self.assertFalse(result["daily_reachable"])
 
     def test_quote_rounds_aggregate_only(self):
         work = [dict(name=name, days=[1, 1, 2], day_rate=200) for name in ("Test", "Deploy")]
