@@ -9,7 +9,7 @@ argument-hint: "<design, brief, issue, or request>"
 
 Read the request, decided source, repository instructions and relevant code. If a missing decision affects behavior, contracts, security, operations, cost or proof, return the blocking question and recommendation to design. Leave reversible local choices to the implementer.
 
-Split by working outcomes, each small enough for one agent run and PR. Assign shared contracts once. Separate refactoring if it hides a behavior change. Order dependencies, reject cycles and add milestones only for meaningful delivery boundaries. No standalone scaffolding without a verifiable result.
+Check the relevant backlog for duplicates and partial work when accessible. Reuse matching scope. Order prerequisites before dependents. Leave backlog tradeoffs to prioritize. Split by working outcomes, each small enough for one agent run and PR. Assign shared contracts once. Separate refactoring if it hides a behavior change. Reject cycles and add milestones only for meaningful delivery boundaries. No standalone scaffolding without a verifiable result.
 
 ## Each task
 
@@ -19,7 +19,9 @@ Split by working outcomes, each small enough for one agent run and PR. Assign sh
 - Agent notes. Link the decided source, pinned when needed. Record task-specific constraints and likely scope mistakes. If the source is inaccessible, include the required decisions.
 - Depends on. Use task names in chat, issue numbers when published, or None.
 
-Remove repeated background. Can a reader explain the result and can a new agent deliver and verify it without a consequential decision?
+## Definition of Ready
+
+Distinguish planned tasks from ready work. Require one bounded outcome, observable criteria, feasible proof and settled decisions. Flag unmerged dependencies as waiting. For critical changes require a reviewed design, supervised delivery and independent verification. Record the reason. Never mark unclear work ready.
 
 ## Delivery
 

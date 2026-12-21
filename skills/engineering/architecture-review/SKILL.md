@@ -15,8 +15,8 @@ Give the reviewer accessible references to the goal, complete proposal, linked m
 
 1. Identify the affected user, expected outcome, success measure, scope, constraints and main tradeoff. Trace one real case from input to observable result.
 2. Check ownership, validation, state, side effects, timing, interfaces, compatibility, migration, rollout and rollback. Follow relevant partial failures, retries, cancellation, concurrency, startup, shutdown and recovery.
-3. Examine authorization, untrusted inputs, credentials, destructive operations and sensitive data. Test scale, latency, throughput, storage, cost and resource claims only where they change the decision.
-4. Require concrete proof for important rules and failure paths. Prefer a simpler choice when it preserves outcome and proof with less state, coupling or operational work.
+3. For each changed trust boundary identify the asset, actor, credible misuse, preventive control and proof of safe failure. Check authorization, untrusted inputs, credentials, destructive operations and sensitive data. Test scale, latency, throughput, storage, cost and resource claims only where they change the decision.
+4. Require concrete proof for important rules and failure paths. Check how operators detect failure and recover data during mixed-version rollouts. Prefer a simpler choice when it preserves outcome and proof with less state, coupling or operational work.
 
 ## Report
 

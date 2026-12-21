@@ -21,7 +21,8 @@ Include authorization, bounds, abuse cases and error behavior when relevant. -->
 
 ## Agent notes
 
-<!-- Apply exactly one area and one autonomy label. Use the board policy. -->
+<!-- Apply one area and one autonomy label. Identify material integration risk,
+required independent verification and the reviewed design for critical work. -->
 Autonomy: <auto or supervised and reason>
 Depends on: None
 <!-- Replace None with prerequisite issue numbers such as #12, #14. -->

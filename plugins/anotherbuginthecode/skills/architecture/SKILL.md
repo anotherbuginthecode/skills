@@ -13,7 +13,7 @@ Help a new teammate understand how the current system works and which rules a ch
 
 Read repository instructions and the existing document. Treat prose as a lead. Inspect manifests, entry points, configuration, schemas, migrations, deployment and tests relevant to the request. Follow a few critical flows through working code. Verify each claim against its source.
 
-For updates, trace the effects of changed ownership, dependencies, protocols, stored data, trust boundaries, deployment or limits. Preserve verified material and stable links. Edit only affected sections and remove stale claims. Leave implementation, proposals and planning alone.
+For updates, trace the effects of changed ownership, dependencies, protocols, stored data, trust boundaries, deployment or limits. Preserve verified material and stable links. Link relevant accepted ADRs. If code and a decision diverge, describe actual behavior and flag the discrepancy for reconciliation. Edit only affected sections and remove stale claims. Leave implementation, proposals and planning alone.
 
 ## Write ARCHITECTURE.md at the root
 

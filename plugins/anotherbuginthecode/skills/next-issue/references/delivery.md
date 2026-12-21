@@ -1,12 +1,16 @@
 # Deliver one issue
 
-1. On auto issues check for the issue comment `Manual merge requested (--no-merge)`. Post it once if the flag is supplied. Honor either signal across resumes. Block if unverifiable.
-2. Reuse branch, worktree, PR and current proof. Resume at the first incomplete step. For new work mark In Progress and branch from the updated default branch. Preserve user edits.
-3. Implement only the accepted outcome. Reuse conventions. Avoid speculative abstractions and unrelated changes. Update docs for changed contracts.
-4. Map criteria and invariants to real checks from manifests, CI or repository instructions. Test affected failures and preserved behavior. Verify browser changes in a browser. Explain gaps and alternative evidence.
-5. Commit and push verified changes. Create or update one PR with `Closes #N`, outcome and proof. Link it from the issue and mark In Review.
-6. Obtain independent review from the configured reviewer once per base/head SHA pair. Provide task and proof by reference. Record revisions and verdict. Refresh stale proof. Self-review cannot authorize merge.
-7. Wait up to ten minutes for CI and automated reviews. On timeout keep In Review and return BLOCKED. Missing CI requires explicit permission for local proof. Address findings, explain declined ones and resolve handled threads.
-8. Batch corrections. Persist and check the PR’s fix count across runs. Allow two rounds total for review and CI. Repeat from step 4 after fixes. Require passing checks, independent Approve and no unresolved findings.
+1. For auto work honor the flag or recorded `Manual merge requested (--no-merge)` issue comment across resumes. Post once if requested. Block if unverifiable.
+2. Require independent `verify` for supervised work, material integration risk or repository policy. Confirm availability first. Otherwise skip it.
+3. Resume the existing branch, worktree and PR at the first incomplete step. Otherwise mark In Progress and branch from the updated default branch. Preserve user edits.
+4. For unexplained defects require `investigate` CONFIRMED before editing. Otherwise stop with the next diagnostic check. Capture a failing regression test when feasible.
+5. Implement only the accepted outcome. Reuse conventions. Update affected docs, architecture, runbooks and signals. Recheck readiness and approvals on scope or risk changes.
+6. Test requirements, failures and preserved behavior. Use real commands and a browser for browser behavior. Commit and push passing changes. Create or update one PR with `Closes #N`, outcome and proof. Link it and set In Review.
+7. Record required verification matrix and independent code review separately. One qualified fresh reviewer may perform both. Share references. Refresh evidence when base or head SHA changes.
+8. Wait for CI and automated reviews. On timeout keep In Review and return BLOCKED. Resolve addressed threads and explain declined findings. Persist fix count on PR. Batch fixes including verify FAIL, two rounds total across checks. Repeat from step 6.
 
-For missing decisions or blocked review, hold with a recommendation. For failed proof or exhausted fixes, hold with evidence and return BLOCKED. End blocker comments with `Human action required`.
+## Definition of Done
+
+Require proven criteria, current docs, independent Approve, required verify PASS, passing checks under policy and no unresolved findings before handoff or merge. Done requires verified merge and issue closure.
+
+For missing decisions or blocked review hold with a recommendation. For failed or missing proof or exhausted fixes hold with evidence and return BLOCKED. End blocker comments with `Human action required`.

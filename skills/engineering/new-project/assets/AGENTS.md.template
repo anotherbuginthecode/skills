@@ -7,6 +7,7 @@
 - Keep each change focused on one observable outcome. Reuse existing conventions. Skip process artifacts that do not change a decision, handoff or proof.
 - Test changed behavior, affected failures and behavior preserved by refactors. Verify browser behavior in a real browser. Explain gaps and alternative evidence.
 - Keep proposed decisions separate from implemented architecture. Update ARCHITECTURE.md for changes to boundaries, dependencies, contracts, storage, deployment or limits.
+- Use focused checks for routine work. Changes to trust boundaries, data integrity, deployment or irreversible behavior require reviewed design and supervised delivery. Supervised or material integration changes require independent verify PASS on current revisions.
 - Give concrete evidence. Avoid repeated background and speculative abstractions. Prefer short, direct language.
 
 ## Board conventions
@@ -17,4 +18,4 @@
 - One area ({{AREA_LABELS}}) and one autonomy label per issue. Fix missing decisions before classification.
 - Use `autonomy:supervised` for identity, secrets, security, untrusted or generated content, schema or data integrity, paid or personal-data calls, deployment, published API changes, irreversible actions and the first task setting a pattern. Use `autonomy:auto` otherwise. Escalate with a reason. Never downgrade.
 - Todo → In Progress → In Review → Done. Needs human requires `needs-human` and an action comment. Only fresh approval of the current plan by the owner or designated approver lets next-issue clear that hold. A human clears other holds and merges supervised PRs.
-- Cite dependencies as issue numbers. Keep the ticket, proof and PR linked. Never mark Done before merge.
+- Rank ready Todo by Priority (P0, P1, P2, unset), then issue number. Cite dependencies as issue numbers. Keep the ticket, proof and PR linked. Done requires verified merge and issue closure. Release and deployment need separate approval.

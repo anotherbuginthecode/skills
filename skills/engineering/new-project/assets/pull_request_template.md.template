@@ -8,6 +8,9 @@ Closes #N
 
 <!-- Criterion, command or scenario, result and evidence gaps. Link long logs. -->
 
+<!-- If required, link independent verification with verdict, criterion matrix and base/head SHAs.
+For operational changes include signals, recovery and rollout checks. -->
+
 ## Independent review
 
 <!-- /{{REVIEW_SKILL}} verdict, base and head SHAs, findings and resolutions. -->

@@ -77,13 +77,19 @@ Skills under `skills/deprecated/` and `skills/in-progress/` are excluded from th
 | --- | --- | --- |
 | `architecture` | Create or refresh root ARCHITECTURE.md from verified implementation. Use design for proposed behavior. | `/anotherbuginthecode:architecture [repository or existing ARCHITECTURE.md]` |
 | `architecture-review` | Review a proposed design, RFC, ADR or technical issue before implementation for material risks and missing decisions. | `/anotherbuginthecode:architecture-review [proposal, design, RFC, ADR or issue]` |
+| `audit` | Assess the health of an existing codebase or subsystem. Use for technical debt and maintenance priorities across revisions. Use review for one diff. | `/anotherbuginthecode:audit [architecture \| security \| performance \| dependencies \| maintainability \| testing \| documentation \| reliability] [scope]` |
 | `design` | Propose a feature or system change when consequential product or technical decisions remain. Use architecture for implemented systems. | `/anotherbuginthecode:design <feature, problem or brief>` |
+| `discover` | Interview the user to test a product idea, customer request or problem before committing to a solution. Use design for settled outcomes. | `/anotherbuginthecode:discover <idea, feedback or problem>` |
 | `improve` | Simplify existing code while preserving behavior. Use for focused refactoring, duplication, naming or dead code. | `/anotherbuginthecode:improve [files, diff or focus]` |
-| `new-project` | Bootstrap a new GitHub repository with policy, templates, labels and a linked Projects v2 board. Explicit use only. | `/anotherbuginthecode:new-project [repo name, short description]` |
-| `next-issue` | Deliver or resume one GitHub issue through a tested, independently reviewed PR. Explicit invocation permits squash merge for auto issues unless --no-merge is set. | `/anotherbuginthecode:next-issue [area \| #issue] [--resume] [--no-merge]` |
+| `investigate` | Diagnose a bug, regression, failing test or incident with evidence before proposing a fix. Use when the cause is unknown. | `/anotherbuginthecode:investigate <issue, symptom, failing test, trace or incident>` |
+| `new-project` | Bootstrap a new GitHub repository with policy, templates, labels and a linked Projects v2 board, or add CI to an initialized checkout. Explicit use only. | `/anotherbuginthecode:new-project [repo name, short description \| --ci]` |
+| `next-issue` | Deliver one GitHub issue. Explicit invocation permits squash merge for auto issues unless --no-merge is set. | `/anotherbuginthecode:next-issue [area \| #issue] [--resume] [--no-merge]` |
 | `plan` | Split an approved design or decided brief into ordered, independently verifiable tasks. Publish tickets only on explicit request. Skip for a single coding task. | `/anotherbuginthecode:plan <design, brief, issue, or request>` |
+| `prioritize` | Rank an existing backlog by user impact, urgency and dependencies. Recommend the next ready issue. Use plan to create tasks. | `/anotherbuginthecode:prioritize [goal, area or milestone] [--apply]` |
 | `project-board` | Set up labels and a GitHub Projects v2 board for an existing repository. Explicit use only. | `/anotherbuginthecode:project-board [linked project URL]` |
+| `release` | Assess a release candidate, prepare version and notes, or explicitly publish a verified version. Default to read-only readiness checks. | `/anotherbuginthecode:release [version] [--dry-run \| --publish]` |
 | `review` | Read-only, independent review of code, diffs, commits or PRs for defects and missing proof. For proposals use architecture-review. | `/anotherbuginthecode:review [diff, branch, commit, PR, or file path]` |
+| `verify` | Independently check observable behavior against acceptance criteria on a specific revision. Use for acceptance testing, critical changes and integration proof. | `/anotherbuginthecode:verify <issue, PR, design, feature or revision>` |
 
 ### Productivity
 
@@ -106,22 +112,46 @@ prefix each command with `/anotherbuginthecode:`, e.g. `/anotherbuginthecode:nex
 - For a new personal repository run `/new-project`. It includes labels and a linked Projects v2 board.
 - For an existing repository run `/project-board`. It reuses an open linked board. Check its statuses and add compatible [board conventions](skills/engineering/new-project/assets/AGENTS.md.template) to AGENTS.md before autonomous delivery.
 - Install the workflow roles, configure CI, and ensure the agent reads AGENTS.md. For Claude Code, import it from CLAUDE.md with `@AGENTS.md` if needed. Grant gh repository and Projects access. Organization repositories must designate the trusted approver login in AGENTS.md.
+- Once the project has real tests, use `/new-project --ci` from its checkout to prepare a [CI workflow](skills/engineering/new-project/references/ci.md) for unittest, npm or Go. Verify the first default branch run before starting board delivery.
 
-### Deliver work
+### Choose the shortest useful path
 
-Skip phases that do not affect a decision or its proof.
+| Situation | Start here | Expected result |
+| --- | --- | --- |
+| A request lacks evidence of user need | `/discover <idea>` | Confirmed brief, experiment or recommendation to stop |
+| A consequential choice remains | `/design <brief>` then `/architecture-review <proposal>` | Reviewed decision, tradeoffs and testable requirements |
+| A feature needs several issues | `/plan <approved design> and publish the issues to the board` | Ordered, linked issues. Without a publishing request the plan stays in chat |
+| Several issues compete for attention | `/prioritize <goal or area>` | Recommendation with evidence, dependencies and tradeoffs |
+| A bug has no proven cause | `/investigate #42` | Reproduction, cause or next diagnostic check |
+| An issue is ready | `/next-issue #42` | One tested and independently reviewed PR |
+| Acceptance is uncertain | `/verify <PR or requirement>` | Evidence per criterion and PASS, FAIL or BLOCKED |
+| Existing code needs assessment | `/audit reliability` | Evidence-backed risks and validation steps before planning fixes |
+| A version is ready for assessment | `/release --dry-run` | Readiness verdict, release notes, rollout and rollback |
 
-```text
-/design <brief>
-/architecture-review <proposal>
-/plan <approved design> and publish the issues to the board
-/next-issue backend
-/architecture
-```
+### Discovery example
 
-By default plan returns tasks in chat. Published issues need one `area:*`, one
-`autonomy:*`, numbered dependencies and a board status. Follow the
-[classification policy](skills/engineering/new-project/assets/AGENTS.md.template).
+For “add a dashboard”, discover first checks the current product, feedback and
+usage data. It asks all independent decisions in the same round. For example,
+if support requests document a recurring reconciliation delay, it might ask
+whether to focus on operators and whether to rule out new paid services.
+Each question comes with a recommendation. Only after the user identifies
+the audience can the agent ask which part of that audience's workflow to
+measure. The agent waits for explicit confirmation of the resulting brief.
+No ticket, design or implementation is created during the interview.
+
+### Priorities and readiness
+
+`/prioritize` is read-only. `/prioritize backend --apply` can create the optional
+Projects single-select field Priority and update in-scope ready Todo items.
+P0 means immediate harm or a verified hard deadline, P1 the next valuable
+outcome or prerequisite, P2 deferrable work. Existing incompatible fields
+are left alone. Priority never overrides a hold or dependency.
+
+Ready work has one bounded outcome, observable criteria, feasible proof,
+settled decisions, merged dependencies and exactly one area and autonomy
+label. A high-impact change to trust boundaries, data integrity, deployment
+or irreversible behavior needs a reviewed design and supervised delivery.
+Follow the [classification policy](skills/engineering/new-project/assets/AGENTS.md.template).
 
 ### One issue per invocation
 
@@ -135,7 +165,8 @@ By default plan returns tasks in chat. Published issues need one `area:*`, one
 
 Use a fresh context and the same authenticated GitHub account across runs.
 Combine either flag with an area or issue number. The default order is
-resumable work before Todo, then lowest issue number within each group.
+resumable work before Todo. Among ready Todo items use P0, P1, P2, then
+unset. Break ties by lowest issue number, also used without a compatible field.
 Numbered dependencies must already be merged. Each invocation handles
 one issue, one branch and one PR. Independent review remains mandatory.
 
@@ -153,12 +184,41 @@ records it on the issue and finishes in Needs human with the PR open.
 Pending, absent and failed checks are distinct. Missing CI blocks the default
 board workflow. Update architecture documentation when system boundaries change.
 
-### Upgrade existing projects to 0.8.0
+### What counts as done
+
+Routine work needs focused checks and independent code review. Supervised
+changes, material integration risks and policy-mandated cases also require
+independent verification. The reviewer may perform both assessments but
+must record both verdicts against the same revisions. Recheck after changes.
+
+| Question | Authoritative evidence |
+| --- | --- |
+| Can we merge? | Current proof, independent review, required verification, checks and approvals |
+| Is the issue Done? | Correct PR merged into the default branch, matching reviewed revisions and issue closed as completed. Reflect that result on the board |
+| Was it released? | Published version and artifact matching the intended commit |
+| Was it deployed? | Actual environment revision and observed health |
+| Did it work for users? | Measured result against the agreed baseline and observation window |
+
+Keep labels for area, autonomy and human holds. Avoid duplicating CI, release
+or deployment state in labels. After auto merge the read-only
+[completion check](skills/engineering/next-issue/scripts/check_done.py)
+checks GitHub evidence before the agent sets Done.
+
+Release defaults to a read-only assessment. Only `/release <version> --publish`
+requests publication. It requires a READY candidate and release permissions.
+Deployment is separately authorized. Follow [rollout checks](skills/engineering/release/references/rollout.md)
+and [incident guidance](skills/engineering/investigate/references/incident.md)
+when relevant. Turn regressions into tests, recurring agent mistakes into
+evaluation cases and operational gaps into monitors or runbook updates.
+Take unmet product outcomes back to discovery.
+
+### Upgrade existing projects to 0.9.0
 
 1. Update the plugin or rerun `python3 scripts/install_global.py` from the updated skills checkout. This removes stale symlinks managed by this repository.
-2. In AGENTS.md and SETUP.md replace the old `/task-to-pr` delivery command with `/next-issue`, keeping the plugin prefix where used. Remove any requirement to start a batch or stack PRs. Keep existing approval restrictions. Use `--no-merge` for the previous manual merge behavior.
+2. For upgrades from before 0.8.0, in AGENTS.md and SETUP.md replace the old `/task-to-pr` delivery command with `/next-issue`, keeping the plugin prefix where used. Remove any requirement to start a batch or stack PRs. Keep existing approval restrictions. Use `--no-merge` for the previous manual merge behavior.
 3. For projects with older board rules, allow only a verified plan approval to clear the corresponding hold. Review [the current template](skills/engineering/new-project/assets/AGENTS.md.template) before adopting auto merge. Do not rerun bootstrap.
 4. Saved bootstrap configs now use `workflow_skills.next_issue`. The generator accepts the former `task_to_pr` key for the bundled and global defaults. Disabled or omitted delivery in a custom role set stays disabled. Explicitly configure custom providers using [role options](skills/engineering/new-project/references/roles.md).
+5. Make sure next-issue can load investigate and verify from the same provider. Reconcile local readiness and verification rules with the current template. No new board labels are required.
 
 ### Verify changes to these skills
 
@@ -168,3 +228,5 @@ See [Engineering evaluations](evals/engineering/README.md) for model scenarios a
 ## Citations
 
 `architecture`, `architecture-review`, `design`, `improve`, `plan`, and the delivery steps in `next-issue` are adapted from [owainlewis/blueprint](https://github.com/owainlewis/blueprint).
+
+The discovery interview is inspired by Matt Pocock’s [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling). It applies dependency-aware question rounds to product decisions and validation.

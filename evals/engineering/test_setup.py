@@ -66,6 +66,13 @@ class SetupTest(unittest.TestCase):
             if case["skill"] != "routing":
                 self.assertTrue((SKILLS / case["skill"] / "SKILL.md").is_file(), case["id"])
 
+    def test_on_demand_references_are_installed(self):
+        for manifest in SKILLS.glob("*/SKILL.md"):
+            for ref in re.findall(r"\]\((references/[^)]+)\)", manifest.read_text()):
+                self.assertTrue((BUNDLE / manifest.parent.name / ref).is_file(), ref)
+        self.assertIn("disable-model-invocation: true", (BUNDLE / "release/SKILL.md").read_text())
+        self.assertTrue((BUNDLE / "next-issue/scripts/check_done.py").is_file())
+
     def test_default_setup_in_bundle(self):
         self.scaffold(BUNDLE)
         setup = (self.cwd / "SETUP.md").read_text()
@@ -76,6 +83,8 @@ class SetupTest(unittest.TestCase):
         policy = (self.cwd / "AGENTS.md").read_text()
         self.assertEqual((self.cwd / "CLAUDE.md").read_text().strip(), "@AGENTS.md")
         self.assertIn(f"/{plugin}:review", policy)
+        self.assertIn(f"/{plugin}:verify", setup)
+        self.assertIn(f"/{plugin}:investigate", setup)
         for rendered in (setup, policy):
             self.assertIn(f"/{plugin}:next-issue", rendered)
             self.assertNotIn("task-to-pr", rendered)

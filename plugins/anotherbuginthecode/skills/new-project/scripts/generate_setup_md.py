@@ -80,7 +80,10 @@ def main():
         parser.error(f"Invalid workflow configuration ({error})")
     lines = ["# One-time setup", ""]
     lines += [f"- {ROLES[k]} uses `/{v}`" for k, v in commands.items()]
-    if "next_issue" not in commands:
+    if "next_issue" in commands:
+        prefix = commands["next_issue"].removesuffix("next-issue")
+        lines.append(f"- Delivery uses `/{prefix}investigate` for unexplained bugs and `/{prefix}verify` for independent checks.")
+    else:
         lines.append("- Board delivery is disabled.")
     lines += ["", "Run once per machine.", ""] + [f"    {step}" for step in steps]
     args.dest.write_text("\n".join(lines) + "\n")

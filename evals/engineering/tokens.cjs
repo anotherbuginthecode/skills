@@ -21,10 +21,14 @@ for (const path of [...new Set([...previous, ...current])].sort()) {
 console.log(["total", before, after].join("\t"));
 
 // Compare full instructions for a delivery, including on-demand references.
+const verify = count(readFileSync(root + "/verify/SKILL.md", "utf8"));
+const diagnose = count(readFileSync(root + "/investigate/SKILL.md", "utf8"));
 const next = root + "/next-issue/";
 const tokens = file => count(readFileSync(next + file + ".md", "utf8"));
 const deliver = tokens("SKILL") + tokens("references/delivery");
 console.log("next-issue paths (excluding reviewer, tools and repository policy)");
 console.log("manual merge\t" + deliver);
 console.log("auto merge\t" + (deliver + tokens("references/merge")));
-console.log("supervised delivery\t" + (deliver + tokens("references/supervised")));
+console.log("supervised with verification\t" + (deliver + tokens("references/supervised") + verify));
+console.log("unexplained defect extra\t" + diagnose);
+console.log("independent verification extra (when required)\t" + verify);

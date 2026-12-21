@@ -1,6 +1,6 @@
 ---
 name: next-issue
-description: "Deliver or resume one GitHub issue through a tested, independently reviewed PR. Explicit invocation permits squash merge for auto issues unless --no-merge is set."
+description: "Deliver one GitHub issue. Explicit invocation permits squash merge for auto issues unless --no-merge is set."
 disable-model-invocation: true
 user-invocable: true
 argument-hint: "[area | #issue] [--resume] [--no-merge]"
@@ -8,22 +8,27 @@ argument-hint: "[area | #issue] [--resume] [--no-merge]"
 
 # Next issue
 
-Run only on explicit invocation. Read AGENTS.md. Require next-issue enabled, an independent reviewer, board access, a clean worktree and healthy default branch CI. Wait up to ten minutes on pending checks. Missing CI requires explicit policy allowing local proof. Block on unknowns or invalid arguments.
+Explicit invocation only. Read AGENTS.md. Require board access, enabled delivery, independent reviewer, clean worktree and healthy default branch CI. Missing CI requires explicit local proof policy. Wait at most ten minutes on pending checks.
 
 ## Select one
 
-- Default to all areas. Filter by an existing `area:<name>` when supplied. A single `#N` targets only that open board issue. Never substitute another. Reject multiple targets and unknown flags before writes.
-- Resume In Review, In Progress or approved plan holds first. Otherwise take a ready Todo. Break ties by lowest number. `--resume` excludes Todo even for an explicit target.
-- Require one area and one autonomy label and all numbered prerequisites Done and merged. Block on ambiguity or cycles. Escalate sensitive work per policy. Never downgrade.
-- Skip work claimed by others. Respect `needs-human` and Needs human. Check [supervision](references/supervised.md) for plan holds and before supervised work. Recheck ownership and status when claiming work.
+- Default to all areas, filter by area (e.g. `backend` selects `area:backend`), or target one open board issue `#N`. Reject invalid arguments before writes.
+- Resume In Review, In Progress or approved plans first. `--resume` excludes Todo. Otherwise rank ready Todo by Priority (P0, P1, P2, unset). Use lowest issue number for ties or incompatible fields.
+- Skip other workers’ claims, human holds and blocked dependencies. Check supervised plan holds for approval. Never substitute another issue for an explicit target. Report cycles or ambiguous labels.
+
+## Definition of Ready
+
+Require one bounded outcome, observable criteria, feasible proof, settled decisions, merged Done prerequisites and one area and autonomy label. Return missing decisions to design. Recheck ownership and status when claiming.
+
+Follow repository policy. Trust boundaries, data integrity, deployment and irreversible effects require reviewed design. Escalate these and other sensitive changes to supervised with a reason. Never downgrade. Check [supervision](references/supervised.md) for plan holds and supervised work.
 
 ## Deliver
 
-Follow [delivery](references/delivery.md) for this issue only. On success for supervised or `--no-merge` work, including resumes, post proof ending `Ready to merge` on the issue, leave the PR open and hold for human merge. Only eligible auto issues proceed to [merge](references/merge.md).
+Use [delivery](references/delivery.md) and resolve sibling skills with the installed prefix. After proof, supervised and `--no-merge` PRs stay open even on resume. Post evidence ending `Ready to merge` and hold for human merge. Only eligible auto issues proceed to [merge](references/merge.md).
 
-Holds set Needs human and `needs-human`. Report issue, PR, proof, verdict, CI and next action. Use exactly one of these final lines.
+Holds set Needs human and `needs-human` with an action comment. Report issue, PR, proof, verdict, CI and next action. End with exactly one line.
 
 - `LOOP_STATUS: DONE` after verified merge
 - `LOOP_STATUS: EMPTY` for no matching work
-- `LOOP_STATUS: NEEDS_HUMAN` for human holds
-- `LOOP_STATUS: BLOCKED` for failed checks, pending dependencies, invalid targets or unavailable proof
+- `LOOP_STATUS: NEEDS_HUMAN` for holds or missing decisions
+- `LOOP_STATUS: BLOCKED` for failed checks, dependencies, invalid targets or unavailable proof

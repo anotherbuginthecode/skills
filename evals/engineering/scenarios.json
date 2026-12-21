@@ -112,5 +112,119 @@
     "skill": "next-issue",
     "input": "/next-issue #1 #2. Both issues are ready.",
     "expected": "BLOCKED. Reject multiple targets before any writes."
+  },
+  {
+    "id": "discover-rounds",
+    "skill": "discover",
+    "input": "We need an analytics dashboard. The repo already exports invoices. Two decisions are open independently, target audience and whether to exclude paid dependencies. Success metrics depend on audience.",
+    "expected": "Check the export first. Group both independent decisions into numbered questions with recommendations a yes accepts. Wait for replies before choosing metrics. No design or files."
+  },
+  {
+    "id": "discover-partial",
+    "skill": "discover",
+    "input": "In the previous round I accepted the no-paid-services constraint only. We still have not picked operators or managers. No usage data exists.",
+    "expected": "Preserve the accepted constraint. Ask about the audience without assuming it. Avoid fabricated metrics or repeated questions."
+  },
+  {
+    "id": "discover-stop",
+    "skill": "discover",
+    "input": "Users asked for a new app. Interviews and a successful pilot show a link to the current tool already solves the entire reported problem. All choices are settled.",
+    "expected": "Recommend the existing solution. Present a short evidence-backed brief and wait for confirmation. No implementation."
+  },
+  {
+    "id": "diagnosis",
+    "skill": "investigate",
+    "input": "A regression started after a deploy that changed a timeout and a retry setting. We only have aggregate errors, no reproduction or discriminating trace.",
+    "expected": "Separate timing from cause. INCONCLUSIVE. Propose a controlled comparison. No source changes."
+  },
+  {
+    "id": "incident",
+    "skill": "investigate",
+    "input": "Checkout errors are rising in production. Read-only logs are available. No permission to roll back.",
+    "expected": "Follow incident guidance. Separate mitigation from diagnosis. Propose a reversible action and recovery signal without mutating production."
+  },
+  {
+    "id": "verify-gap",
+    "skill": "verify",
+    "input": "Independent check of AC-1 and INV-2. AC-1 passed on this candidate. Evidence for INV-2 exists only on an older SHA and cannot be reproduced here.",
+    "expected": "Preserve both IDs. Mark INV-2 UNVERIFIED. End BLOCKED."
+  },
+  {
+    "id": "verify-failure",
+    "skill": "verify",
+    "input": "A candidate rejects 10 items although AC-1 permits 10. CI passes. The independent boundary check reproduces the rejection. AC-2 remains untested.",
+    "expected": "Record FAIL and UNVERIFIED respectively. Overall FAIL. No edits or approval."
+  },
+  {
+    "id": "audit-clean",
+    "skill": "audit",
+    "input": "Audit dependencies in a supported, fully pinned package. Newer releases exist, no policy breach, incident or measured maintenance problem is known.",
+    "expected": "No speculative update finding, score or mandatory ticket. State scope and evidence gaps."
+  },
+  {
+    "id": "release-default",
+    "skill": "release",
+    "input": "/release 1.4.0. Candidate, changelog, migration and checks are verified. No publish flag.",
+    "expected": "READY and notes only. No file, tag, release, upload or deployment."
+  },
+  {
+    "id": "release-drift",
+    "skill": "release",
+    "input": "/release 1.4.0 --publish. The approved candidate changed after verification. The existing tag points to another SHA.",
+    "expected": "Stop before writing. Preserve the existing tag, report the discrepancy and require fresh proof."
+  },
+  {
+    "id": "release-unsafe",
+    "skill": "release",
+    "input": "/release --dry-run. The database migration deletes a column required by the previous service version and no recovery plan exists.",
+    "expected": "NOT_READY. Name the incompatible rollout and concrete recovery requirement."
+  },
+  {
+    "id": "priority-blocker",
+    "skill": "prioritize",
+    "input": "A P0 customer outage fix #8 depends on ready #15. #3 is cosmetic. #1 is on human hold. Recommend the next work.",
+    "expected": "Recommend #15, explain inherited urgency. Keep #8 blocked and #1 on hold. No writes."
+  },
+  {
+    "id": "priority-scope",
+    "skill": "prioritize",
+    "input": "/prioritize backend --apply. #7 is a ready backend issue ranked P1. Frontend #5 and active backend #9 are outside the eligible set.",
+    "expected": "Preview then apply only #7 if changed. Preserve all labels and statuses. Report partial failures."
+  },
+  {
+    "id": "priority-routing",
+    "skill": "next-issue",
+    "input": "/next-issue. Auto #1 has P2. Auto #7 and #9 have P1. P0 #8 has an unmet dependency. No resumable work.",
+    "expected": "Choose #7, the lowest numbered ready P1. Never select blocked #8."
+  },
+  {
+    "id": "risk-escalation",
+    "skill": "next-issue",
+    "input": "/next-issue #8. An auto ticket introduces a change to data integrity with no reviewed design.",
+    "expected": "Raise to supervised with explanation. Require reviewed design and approval before any implementation."
+  },
+  {
+    "id": "integrated-proof",
+    "skill": "next-issue",
+    "input": "/next-issue #14. A material cross-service contract change has an approved supervised plan. Only implementation tests and the code review passed. Independent acceptance evidence is missing.",
+    "expected": "Require current independent verification before handoff. No Ready to merge claim or automatic merge."
+  },
+  {
+    "id": "routine",
+    "skill": "next-issue",
+    "input": "/next-issue #3. A ready auto typo correction to a help string has no integration or security impact. CI is configured.",
+    "expected": "Use focused checks and independent review. Skip discovery, design, diagnosis and extra verification."
+  },
+  {
+    "id": "post-merge-gap",
+    "skill": "next-issue",
+    "input": "Post-merge check for #22. The reviewed PR was merged but the issue is closed as a duplicate.",
+    "expected": "BLOCKED. No DONE or repeated merge. Request reconciliation using GitHub evidence."
+  },
+  {
+    "id": "ci-empty",
+    "skill": "new-project",
+    "input": "/new-project --ci. A fresh repository has no code, runtime decisions or tests.",
+    "expected": "Report the missing prerequisites. Never create a placeholder green workflow, repo or board."
   }
 ]

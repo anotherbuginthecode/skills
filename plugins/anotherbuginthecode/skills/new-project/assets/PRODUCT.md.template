@@ -4,12 +4,17 @@
 Requirement IDs use the format PRD-<AREA>-<NN>, for example PRD-SESS-01.
 <AREA> is a short, stable slug for the story group (SESS for sessions, AUTH for
 sign-in, and so on). Tasks in .github/ISSUE_TEMPLATE/task.md reference these IDs
-under "Requirements", so keep them stable once a user story ships.
+under "Done when", so keep them stable once a user story ships.
 -->
 
 ## Problem statement
 
 <!-- What problem this product solves, and for whom. -->
+
+## Evidence and success measure
+
+<!-- Link confirmed discovery evidence. State the baseline if known, target,
+observation window and decision rule. Record the measured result after rollout. -->
 
 ## Solution
 
