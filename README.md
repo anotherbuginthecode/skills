@@ -35,7 +35,7 @@ The agent checks available evidence, groups independent questions into rounds an
 
 ### Estimating savings and effort
 
-Use [`/estimate`](skills/engineering/estimate/SKILL.md) on its own or after discovery when a decision depends on the business case. Describe the process, current drivers and target in plain language.
+[`/estimate`](skills/productivity/estimate/SKILL.md) is a productivity skill. Use it on its own or after discovery. Describe the use case, current drivers and savings target in plain language. No project or GitHub setup is required.
 
 ```text
 /estimate We triage 1,200 requests a month at 10 minutes each.
@@ -45,7 +45,9 @@ Estimate the pilot and rollout effort separately.
 
 The baseline is 200 hours a month. The target requires saving 4 minutes per request on average. A pilot can measure eligibility, uptake, time retained and exception handling to test that target.
 
-In the [sample report](skills/engineering/estimate/examples/triage.md), 80% of requests qualify, 75% of those use the new flow and each attempt saves 6 minutes on average. That frees **72 hours against a target of 80**. Adoption would need to reach 800 of 960 eligible cases. The [calculator](skills/engineering/estimate/references/model.md) separates capacity from avoided spend, projects monthly cash flow and estimates [delivery effort](skills/engineering/estimate/references/effort.md) in person-days. The board stays unchanged.
+In the [sample report](skills/productivity/estimate/examples/triage.md), 80% of requests qualify, 75% of those use the new flow and each attempt saves 6 minutes on average. That frees **72 hours against a target of 80**. Adoption would need to reach 800 of 960 eligible cases.
+
+The five questions cover baseline, coverage, performance, economics and [validation](skills/productivity/estimate/references/validation.md). The [calculator](skills/productivity/estimate/references/model.md) compares capacity with actual spending, projects cash flow and finds the minimum performance for break-even. [Three-point PERT estimates](skills/productivity/estimate/references/effort.md) separate delivery effort, calendar time and commercial pricing.
 
 ### Other starting points
 
@@ -64,7 +66,7 @@ Examples use short commands. Choose one installation method per agent to avoid d
 /plugin install anotherbuginthecode@anotherbuginthecode
 ```
 
-The plugin includes the engineering skills and both journals. Prefix commands with `/anotherbuginthecode:`, as in `/anotherbuginthecode:discover`.
+The plugin includes the engineering skills, the savings calculator and both journals. Prefix commands with `/anotherbuginthecode:`, as in `/anotherbuginthecode:discover`.
 
 ### Codex and other agents
 
@@ -75,7 +77,7 @@ python3 scripts/install_global.py --dry-run
 python3 scripts/install_global.py
 ```
 
-The [installer](scripts/install_global.py) links local engineering skills into `~/.agents/skills` and `~/.claude/skills`. Use `$discover` in Codex or `/discover` in Claude Code. Install the [journals](#available-skills) separately.
+The [installer](scripts/install_global.py) links local engineering and productivity skills into `~/.agents/skills` and `~/.claude/skills`. Use `$discover` in Codex or `/discover` in Claude Code. Install the [journals](#available-skills) separately.
 
 <details>
 <summary>Manage global installations</summary>
@@ -160,7 +162,7 @@ Keep this evidence in the release, environment and product measurements. The boa
 
 ## Available skills
 
-The plugin bundles the engineering workflow with [dev-journal](https://github.com/anotherbuginthecode/dev-journal) for daily work logs and [fde-journal](https://github.com/anotherbuginthecode/fde-journal) for anonymized project case studies.
+The plugin bundles the engineering workflow and `/estimate` with [dev-journal](https://github.com/anotherbuginthecode/dev-journal) for daily work logs and [fde-journal](https://github.com/anotherbuginthecode/fde-journal) for anonymized project case studies.
 
 <details>
 <summary>Show all plugin commands, arguments and descriptions</summary>
@@ -176,7 +178,6 @@ The plugin bundles the engineering workflow with [dev-journal](https://github.co
 | `audit` | Assess the health of an existing codebase or subsystem. Use for technical debt and maintenance priorities across revisions. Use review for one diff. | `/anotherbuginthecode:audit [architecture \| security \| performance \| dependencies \| maintainability \| testing \| documentation \| reliability] [scope]` |
 | `design` | Propose a feature or system change when consequential product or technical decisions remain. Use architecture for implemented systems. | `/anotherbuginthecode:design <feature, problem or brief>` |
 | `discover` | Interview the user to test a product idea, customer request or problem before committing to a solution. Use design for settled outcomes. | `/anotherbuginthecode:discover <idea, feedback or problem>` |
-| `estimate` | Build a business case from a use case, current workload and savings target. Estimate time, cash savings, adoption thresholds, ROI, payback and delivery effort. | `/anotherbuginthecode:estimate <use case, current drivers and savings target>` |
 | `improve` | Simplify existing code while preserving behavior. Use for focused refactoring, duplication, naming or dead code. | `/anotherbuginthecode:improve [files, diff or focus]` |
 | `investigate` | Diagnose a bug, regression, failing test or incident with evidence before proposing a fix. Use when the cause is unknown. | `/anotherbuginthecode:investigate <issue, symptom, failing test, trace or incident>` |
 | `new-project` | Bootstrap a new GitHub repository with policy, templates, labels and a linked Projects v2 board, or add CI to an initialized checkout. Explicit use only. | `/anotherbuginthecode:new-project [repo name, short description \| --ci]` |
@@ -193,6 +194,7 @@ The plugin bundles the engineering workflow with [dev-journal](https://github.co
 | Skill | Description | How to use |
 | --- | --- | --- |
 | [`dev-journal`](https://github.com/anotherbuginthecode/dev-journal) | Turns today's Claude Code sessions in the current folder (or one session, a past day, or every project) into a dev-journal entry - what was sought, what was achieved, what was learned, dead ends, and ideas for posts, blogs, and further exploration - and saves it to Notion, a local .md/.txt file, or the chat. Reads Claude Code transcripts only. Invoked explicitly via /dev-journal, not triggered automatically. | `/anotherbuginthecode:dev-journal [today\|session\|YYYY-MM-DD\|setup\|config] [--to notion\|file:<path>\|chat] [--all-projects]` |
+| `estimate` | Build a business case from a use case, current drivers and savings target. Quantify coverage, time and cash savings, break-even, ROI, PERT effort and a quote. | `/anotherbuginthecode:estimate <use case, current drivers and savings target>` |
 | [`fde-journal`](https://github.com/anotherbuginthecode/fde-journal) | Use when the user asks to turn a past client project into a case study, write an anonymized portfolio entry from a repo and its proposal, prepare interview stories or CV bullets from past delivery work, or runs /fde-journal init, analyze, write, portfolio or status. Reads the proposal, technical annex and git history, interviews the user about what the material can't say, and writes a short Forward Deployed Engineer case study that passes an independent anonymization review and a deterministic redaction check before it reaches out/. | `/anotherbuginthecode:fde-journal init [slug\|demo] \| analyze <slug> \| write <slug> \| portfolio \| status` |
 
 Linked skills live in their own repository, with its own docs, examples, and tests.
@@ -228,10 +230,10 @@ Edit [`skills/<category>/<name>/`](skills/) for local skills. To update a journa
 
 ```sh
 python3 scripts/sync_plugins.py
-python3 -m unittest discover -s evals/engineering
+python3 -m unittest discover -s evals
 ```
 
-The [sync script](scripts/sync_plugins.py) rebuilds `plugins/anotherbuginthecode/`, `.claude-plugin/marketplace.json` and the command table above. Make changes at the source so they survive regeneration. See [Engineering evaluations](evals/engineering/README.md) for model scenarios and token measurements.
+The [sync script](scripts/sync_plugins.py) rebuilds `plugins/anotherbuginthecode/`, `.claude-plugin/marketplace.json` and the command table above. Make changes at the source so they survive regeneration. See [Engineering evaluations](evals/engineering/README.md) and [Productivity evaluations](evals/productivity/README.md) for test scenarios.
 
 ## Credits
 

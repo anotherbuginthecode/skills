@@ -18,7 +18,7 @@ This requires saving 80 of 200 hours, or 4 minutes per case, leaving 6 minutes o
 
 ## Forecast
 
-Use the [synthetic example](../examples/triage.json) as a schema. Include only supported inputs. All shares run from 0 to 1. Use a single currency. Repeat runs for alternative assumptions. Add `--monthly` for the time series. A scalar volume, ramp or monthly charge repeats for all months. Arrays must match `months` exactly.
+Use the [synthetic example](../examples/triage.json) as a schema. All shares run from 0 to 1. Repeat runs for alternative assumptions. Add `--monthly` for the time series. A scalar volume, ramp, operating day count or monthly charge repeats for all months. Arrays must match `months` exactly. Supply `operating_days` for daily thresholds.
 
 - Hold demand and case mix constant between alternatives within each month. Vary volumes across months for seasonality or growth. Include unaffected activities with zero eligibility. Use comparable groups when complex cases behave differently.
 - `volume × minutes / 60` gives baseline labor hours. Use hands-on time including ordinary rework. `volume × eligible × adoption × ramp` gives attempted transitions. Adoption is the eventual share of eligible work. Use zero ramp before launch.
@@ -31,8 +31,16 @@ Omit `finance` and cash-only activity fields when spend effects are unknown. A t
 
 - Baseline spend covers current labor at `hourly_cost` plus `before_fee` per execution. Check against actual spend. `cash_share` is the documented fraction of labor value that changes paid spend, e.g. reduced overtime. Use 0 for fixed payroll. The linear model assumes symmetric effects for extra work. Validate this for losses.
 - Variable cash change equals `saved hours × hourly_cost × cash_share + attempts × (before_fee − after_fee)`. Fees are expected nonlabor costs per execution, including retries. Keep subscriptions, support and other new fixed costs in `finance.monthly`. Deduct `finance.one_off` at inception once. Keep the time value separate.
-- Optional `work` rows use [three-point estimates](effort.md). Each row has a unique name, `days` in optimistic, likely, pessimistic order and optional `day_rate`. The cost total requires all rates. Include incremental cash from this work in `one_off` yourself. The calculator never adds it automatically.
+- Optional `work` and `quote` follow [three-point estimation](effort.md). Run `--effort` with these fields and `currency` alone for independent pricing. The cost total requires all rates. Include applicable incremental cash in `one_off` yourself.
 - Simple cash ROI equals cumulative net cash divided by incremental costs (one-off, recurring, increases in fees and cash labor). Payback is the first month-end with costs recovered through the horizon. A null result means no investment or no recovery within that window. Avoid extrapolating beyond the evidence.
+
+### Break-even
+
+Run 12 months from investment for first-year ROI. For a separate capacity-value scenario, set `cash_share` to 1 and label every monetary result **theoretical**. Use measured or justified spend changes for the cash case. Simple payback at the final operating rate is `one_off / positive final monthly net`. Report ramp-adjusted recovery separately.
+
+For level monthly costs the gross monthly hurdle is `recurring + one_off / months`. For each activity the calculator holds other rows, volume, adoption, attempt fees and ramp fixed. One more success replaces a fallback. Its incremental value is `(exception_minutes − success_minutes) × hourly_cost × cash_share / 60`. Subtract horizon net divided by this value from projected successes to find the required successes, floored at zero. Supply full fallback time even at assumed perfect success to enable this test.
+
+Report the continuous share of attempts, minimum whole successes over the horizon and, if relevant, a daily quota rounded up. The rounded daily rate can exceed the continuous threshold. Flag infeasible quotas. A null threshold signals no attempts, an unknown fallback or no positive marginal gain. Check quality independently.
 
 ### Target and sensitivity
 

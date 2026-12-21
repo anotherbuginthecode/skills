@@ -1,0 +1,9 @@
+# Work breakdown, PERT and price
+
+Estimate the smallest useful pilot and the remaining rollout separately. Count reusable work once. Identify owner, dependency, size driver and acceptance check per package. Consider process discovery, integrations, processing, human review, evaluation, monitoring, deployment, training and change management as applicable. Keep ongoing support in recurring costs.
+
+- Anchor estimates to comparable work, throughput, a quote or a scoped engineering assumption. Explain the high case. If the scope is uncertain, estimate the investigation and identify unpriced items.
+- Use optimistic, most likely and pessimistic person-days `O ≤ M ≤ P`. Compute `PERT = (O + 4M + P) / 6`. Show the three inputs and expected effort per package and sum before rounding. The low and high sums are scenarios without probability guarantees.
+- Price each role with its own rate where applicable. Distinguish internal delivery cost from the customer's quote. State billing increments. Apply a commercial reserve only for named residual risks outside the estimates. Show base, reserve and total. Without a tariff, return effort and the pricing equation.
+- The [calculator](model.md) accepts `work` rows with unique names, `days` triples and optional internal `day_rate`. For a blended selling rate add a top-level `"quote": {"day_rate": 500, "reserve": 0.1, "increment_days": 1}`. This illustrative policy rounds the aggregate up to whole billable days before adding 10%. Omit the increment for exact days. Supply 0 reserve if none applies. Never include a fee and the same underlying work twice in customer investment.
+- Estimate calendar time only with role availability, critical path, parallelism and external waits. Reflect delivery time in rollout. Compare the estimate with affordable investment at the target payback. Never derive person-days from a desired return.

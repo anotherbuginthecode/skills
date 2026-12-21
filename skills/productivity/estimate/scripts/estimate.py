@@ -43,7 +43,7 @@ def named_rows(items):
         yield item
 
 
-def effort(packages, currency):
+def effort(packages, currency, quote=None):
     low = likely = high = cost = 0
     expected = {}
     for item in named_rows(packages):
@@ -61,13 +61,40 @@ def effort(packages, currency):
             require(currency, "day_rate needs currency")
             cost += mean * number(item["day_rate"], "day_rate")
     priced = all("day_rate" in item for item in packages)
-    return dict(optimistic_days=low, likely_days=likely, pessimistic_days=high,
-                expected_days=sum(expected.values()), by_package=expected,
-                expected_cost=cost if priced else None)
+    days = sum(expected.values())
+    result = dict(optimistic_days=low, likely_days=likely, pessimistic_days=high,
+                  expected_days=days, by_package=expected, expected_cost=cost if priced else None)
+    if quote is not None:
+        fields(quote, "day_rate reserve", "increment_days")
+        require(currency, "quote needs currency")
+        increment = number(quote.get("increment_days", 0), "increment_days")
+        billed = round_up(days / increment) * increment if increment else days
+        base = billed * number(quote["day_rate"], "day_rate")
+        reserve = base * number(quote["reserve"], "reserve", 1)
+        result["quote"] = dict(billed_days=billed, base=base, reserve=reserve, total=base + reserve)
+    return result
 
 
 def meets(actual, goal):
     return actual >= goal or math.isclose(actual, goal, rel_tol=1e-12)
+
+
+def round_up(x):
+    return round(x) if math.isclose(x, round(x), rel_tol=1e-12) else math.ceil(x)
+
+
+def success_threshold(successes, attempts, unit_gain, net, days):
+    """Solve for successful attempts with the other activities held fixed."""
+    if attempts <= 0 or unit_gain <= 0:
+        return None
+    needed = max(0, successes - net / unit_gain)
+    minimum = round_up(needed)
+    result = dict(min_successes=minimum, min_rate=needed / attempts,
+                  reachable=meets(attempts, minimum))
+    if days:
+        result["per_day"] = round_up(needed / days)
+        result["daily_rate"] = result["per_day"] * days / attempts
+    return result
 
 
 def target_amount(target, baseline):
@@ -137,6 +164,8 @@ def cash_summary(rows, total, one_off):
     total["incremental_cost"] = investment
     total["gross_cash_avoided"] = total["net_cash"] + investment
     total["roi"] = total["net_cash"] / investment if investment else None
+    monthly_net = rows[-1]["net_cash"]
+    total["payback_months_at_final_rate"] = one_off / monthly_net if monthly_net > 0 and one_off else None
     # First month-end with costs recovered through the end of the horizon.
     balance = -one_off
     incurred = one_off
@@ -153,7 +182,7 @@ def cash_summary(rows, total, one_off):
 
 
 def project(data, monthly=False):
-    fields(data, "months activities adoption ramp", "currency finance fte_hours work target")
+    fields(data, "months activities adoption ramp", "currency finance fte_hours work quote target operating_days")
     count = data["months"]
     require(type(count) is int and count > 0, "months must be a positive integer")
     adoption = number(data["adoption"], "adoption", 1)
@@ -175,6 +204,11 @@ def project(data, monthly=False):
                        fixed_cash=recurring[i], added_variable_cost=0)
 
     activities = {}
+    unit_gains = {}
+    days = None
+    if "operating_days" in data:
+        days = sum(series(data["operating_days"], count, "operating_days"))
+        require(days > 0, "positive operating days required")
     for task in named_rows(data["activities"]):
         required = "name volume minutes eligible success_minutes exception_rate"
         if cash:
@@ -195,9 +229,10 @@ def project(data, monthly=False):
             share = number(task["cash_share"], "cash_share", 1)
             before = number(task["before_fee"], "before_fee")
             after = number(task["after_fee"], "after_fee")
-        saved = 0
+        saved = attempts = 0
         for i, row in enumerate(rows):
             attempted = volumes[i] * eligible * ramp[i]
+            attempts += attempted * adoption
             hours = attempted * (minutes - retained) / 60
             saved += hours * adoption
             row["baseline_hours"] += volumes[i] * minutes / 60
@@ -208,10 +243,16 @@ def project(data, monthly=False):
                 row["baseline_cash"] += volumes[i] * (minutes * rate / 60 + before)
                 row["variable_cash_at_full_adoption"] += labor + fees
                 row["added_variable_cost"] += adoption * (max(0, -fees) + max(0, -labor))
-        current = sum(volumes) * minutes / 60
-        result = dict(baseline_hours=current, saved_hours=saved, remaining_hours=current - saved)
+        volume = sum(volumes)
+        successes = attempts * (1 - failure)
+        current = volume * minutes / 60
+        result = dict(volume=volume, eligible=volume * eligible, attempted=attempts,
+                      successful=successes, effective_rate=successes / volume if volume else None,
+                      baseline_hours=current, saved_hours=saved, remaining_hours=current - saved)
         if "hourly_cost" in task:
             result["time_value"] = saved * rate
+        if cash and "exception_minutes" in task:
+            unit_gains[task["name"]] = (fallback - success) * rate * share / 60
         activities[task["name"]] = result
 
     for row in rows:
@@ -229,12 +270,18 @@ def project(data, monthly=False):
 
     if cash:
         cash_summary(rows, total, one_off)
+        for name, gain in unit_gains.items():
+            item = activities[name]
+            item["break_even"] = success_threshold(item["successful"], item["attempted"],
+                                                   gain, total["net_cash"], days)
 
     result = dict(months=count, activities=activities, total=total, last_month=rows[-1])
     if currency:
         result["currency"] = currency
+    if "quote" in data:
+        require("work" in data and isinstance(data["quote"], dict), "quote needs a work breakdown and pricing")
     if "work" in data:
-        result["work"] = effort(data["work"], currency)
+        result["work"] = effort(data["work"], currency, data.get("quote"))
     if "target" in data:
         target = data["target"]
         require(isinstance(target, dict) and target.get("period") in ("total", "last_month"),
@@ -250,10 +297,17 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--monthly", action="store_true", help="include each month's projection")
     mode.add_argument("--baseline", action="store_true", help="size a target from current data only")
+    mode.add_argument("--effort", action="store_true", help="estimate work independently of adoption")
     args = parser.parse_args()
     try:
         data = json.load(sys.stdin)
-        result = baseline(data) if args.baseline else project(data, args.monthly)
+        if args.effort:
+            fields(data, "work", "quote currency")
+            result = effort(data["work"], data.get("currency"), data.get("quote"))
+        elif args.baseline:
+            result = baseline(data)
+        else:
+            result = project(data, args.monthly)
         print(json.dumps(result, allow_nan=False))
     except (ValueError, OverflowError) as error:
         parser.error(str(error))

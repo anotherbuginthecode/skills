@@ -1,10 +1,11 @@
 import json
+import re
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parents[2] / "skills/engineering/estimate"
+SKILL = Path(__file__).resolve().parents[2] / "skills/productivity/estimate"
 sys.path.insert(0, str(SKILL / "scripts"))
 import estimate
 
@@ -14,6 +15,55 @@ class EstimateTests(unittest.TestCase):
         self.case = json.loads((SKILL / "examples/triage.json").read_text())
         self.task = self.case["activities"][0]
         self.baseline = json.loads((SKILL / "references/model.md").read_text().split("```json")[1].split("```")[0])
+
+    def test_productivity_package(self):
+        plugin = SKILL.parents[2] / "plugins/anotherbuginthecode/skills/estimate"
+        def contents(root):
+            return {p.relative_to(root): p.read_bytes() for p in root.rglob("*")
+                    if p.is_file() and "__pycache__" not in p.parts}
+        self.assertEqual(contents(SKILL), contents(plugin))
+        for doc in plugin.rglob("*.md"):
+            for ref in re.findall(r"\]\(([^)]+)\)", doc.read_text()):
+                self.assertTrue((doc.parent / ref).is_file(), ref)
+        cases = json.loads(Path(__file__).with_name("scenarios.json").read_text())
+        self.assertEqual(len(cases), len({case["id"] for case in cases}))
+        for case in cases:
+            self.assertTrue((SKILL.parent / case["skill"] / "SKILL.md").is_file())
+
+    def test_funnel_and_break_even(self):
+        self.case["operating_days"] = 20
+        out = estimate.project(self.case)
+        row = out["activities"]["Triage"]
+        self.assertEqual((row["volume"], row["eligible"], row["attempted"], row["successful"]),
+                         (7200, 5760, 3240, 2916))
+        self.assertAlmostEqual(row["effective_rate"], 0.405)
+        # A success replaces ten minutes of fallback, worth EUR 1.25 in realized cash.
+        threshold = row["break_even"]
+        self.assertEqual(threshold["min_successes"], 2432)
+        self.assertAlmostEqual(threshold["min_rate"], 2431.2 / 3240)
+        self.assertEqual(threshold["per_day"], 21)
+        self.assertAlmostEqual(out["total"]["payback_months_at_final_rate"], 1000 / 368)
+        self.task["exception_rate"] = 1 - threshold["min_rate"]
+        self.assertAlmostEqual(estimate.project(self.case)["total"]["net_cash"], 0)
+
+    def test_break_even_infeasible_or_not_identifiable(self):
+        self.case["finance"]["one_off"] = 50000
+        item = estimate.project(self.case)["activities"]["Triage"]
+        self.assertFalse(item["break_even"]["reachable"])
+        self.task["cash_share"] = 0
+        self.assertIsNone(estimate.project(self.case)["activities"]["Triage"]["break_even"])
+
+    def test_quote_rounds_aggregate_only(self):
+        work = [dict(name=name, days=[1, 1, 2], day_rate=200) for name in ("Test", "Deploy")]
+        data = dict(work=work, currency="EUR", quote=dict(day_rate=500, reserve=0.1, increment_days=1))
+        run = subprocess.run([sys.executable, SKILL / "scripts/estimate.py", "--effort"],
+                             input=json.dumps(data), text=True, capture_output=True, check=True)
+        result = json.loads(run.stdout)
+        self.assertAlmostEqual(result["expected_days"], 14 / 6)
+        self.assertAlmostEqual(result["expected_cost"], 200 * 14 / 6)
+        self.assertEqual(result["quote"], dict(billed_days=3, base=1500, reserve=150, total=1650))
+        self.case["quote"] = data["quote"]
+        self.assertEqual(estimate.project(self.case)["total"]["net_cash"], 606)
 
     def test_baseline_without_forecast(self):
         self.baseline["activities"].append(dict(name="Log", volume=2400, minutes=1, eligible=0))
