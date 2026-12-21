@@ -75,16 +75,16 @@ Skills under `skills/deprecated/` and `skills/in-progress/` are excluded from th
 
 | Skill | Description | How to use |
 | --- | --- | --- |
-| `architecture` | Creates or updates root ARCHITECTURE.md from verified implementation. Use when a repository needs current architecture documentation or a structural change made it stale. Use design for proposed systems or changes. | `/anotherbuginthecode:architecture [repository or existing ARCHITECTURE.md]` |
-| `architecture-review` | Reviews a technical proposal before implementation. Use for designs, RFCs, ADRs, architecture proposals, and issues that define how a system change should work. Finds material ambiguity and flaws in correctness, scalability, performance, security, operations, and proof. | `/anotherbuginthecode:architecture-review [technical proposal, design, RFC, ADR, or issue]` |
-| `design` | Writes a proposed design covering requirements, user experience, technical choices, and proof. Use when important product or technical choices must be settled before coding. Use architecture to document an implemented system. | `/anotherbuginthecode:design <feature, problem, or brief>` |
-| `improve` | Makes existing code easier to understand without changing behavior. Use to simplify structure, remove duplication or dead code, improve names, or remove unnecessary abstractions. | `/anotherbuginthecode:improve [code, files, diff, branch, or improvement focus]` |
-| `new-project` | Bootstraps a new GitHub repository with the process structure this user's projects use to be managed autonomously by AI agents - .gitignore, issue/PR templates, AGENTS.md policy, PRODUCT.md skeleton, GitHub labels, a Projects v2 board, and committed .claude/settings.json. Invoked explicitly via /new-project, not triggered automatically. | `/anotherbuginthecode:new-project [repo name, short project description]` |
-| `next-issue` | Coordinates one iteration of the delivery loop: resumes or picks the next ready GitHub issue for an area, delivers it through /task-to-pr, applies the board's autonomy rules, and ends with a LOOP_STATUS line. Use to drive implementation one issue per fresh context. | `/anotherbuginthecode:next-issue <area: infra\|backend\|frontend\|security\|docs>` |
-| `plan` | Turns an approved design or decided brief into ordered tasks for separate agent runs. Use for implementation tasks, tracker tickets, or useful milestones. Do not use for one coding task or its short execution outline. | `/anotherbuginthecode:plan <design, brief, issue, or request>` |
-| `project-board` | Sets up issue organization for the current GitHub repository - explores the codebase to infer area labels (area:frontend, area:backend, area:ai, area:infra, ...), confirms the label set with the user, then creates the labels and a linked Projects v2 board (Todo -> In Progress -> In Review -> Needs human -> Done) with Board/Up next/My inbox/Supervised views. Invoked explicitly via /project-board, not triggered automatically. | `/anotherbuginthecode:project-board` |
-| `review` | Uses a fresh agent to review an implementation change without editing it. Checks behavior, security, regressions, complexity, tests, docs, and missing proof. Use for code, PR, diff, security, second-opinion, or pre-merge reviews. | `/anotherbuginthecode:review [diff, branch, commit, PR, or file path]` |
-| `task-to-pr` | Completes one or more tasks. Creates one tested and reviewed pull request for each task. Use to implement, build, fix, or deliver tasks, tickets, pull requests, or a milestone. | `/anotherbuginthecode:task-to-pr <tasks, tickets, pull requests, or milestone>` |
+| `architecture` | Create or refresh root ARCHITECTURE.md from verified implementation. Use design for proposed behavior. | `/anotherbuginthecode:architecture [repository or existing ARCHITECTURE.md]` |
+| `architecture-review` | Review a proposed design, RFC, ADR or technical issue before implementation for material risks and missing decisions. | `/anotherbuginthecode:architecture-review [proposal, design, RFC, ADR or issue]` |
+| `design` | Propose a feature or system change when consequential product or technical decisions remain. Use architecture for implemented systems. | `/anotherbuginthecode:design <feature, problem or brief>` |
+| `improve` | Simplify existing code while preserving behavior. Use for focused refactoring, duplication, naming or dead code. | `/anotherbuginthecode:improve [files, diff or focus]` |
+| `new-project` | Bootstrap a new GitHub repository with policy, templates, labels and a linked Projects v2 board. Explicit use only. | `/anotherbuginthecode:new-project [repo name, short description]` |
+| `next-issue` | Deliver or resume one GitHub issue for a board area. Explicit invocation delegates squash merge for that auto issue only. | `/anotherbuginthecode:next-issue <area>` |
+| `plan` | Split an approved design or decided brief into ordered, independently verifiable tasks. Publish tickets only on explicit request. Skip for a single coding task. | `/anotherbuginthecode:plan <design, brief, issue, or request>` |
+| `project-board` | Set up labels and a GitHub Projects v2 board for an existing repository. Explicit use only. | `/anotherbuginthecode:project-board [linked project URL]` |
+| `review` | Read-only, independent review of code, diffs, commits or PRs for defects and missing proof. For proposals use architecture-review. | `/anotherbuginthecode:review [diff, branch, commit, PR, or file path]` |
+| `task-to-pr` | Implement decided work and deliver tested GitHub pull requests. Use when PR delivery is requested, or delegated by next-issue. Skip local-only edits. | `/anotherbuginthecode:task-to-pr <tasks, tickets or milestone>` |
 
 ### Productivity
 
@@ -97,40 +97,51 @@ Linked skills live in their own repository, with its own docs, examples, and tes
 
 <!-- SKILLS_TABLE:END -->
 
-## Agentic workflow
+## Engineering workflow
 
-Humans decide _what_ to build; agents build it one issue at a time. All state lives on GitHub (issues, PRs, board), so every session starts fresh.
+Use the short commands below for global installations. For the Claude plugin,
+prefix each command with `/anotherbuginthecode:`, e.g. `/anotherbuginthecode:next-issue backend`.
 
-### Quickstart
+### Set up once
 
-```
-/new-project            # once: repo, templates, AGENTS.md
-/project-board          # once: labels + board
-/design <brief>         # settle the choices
-/architecture-review    # challenge the design
-/plan <design>          # create issues on the board
-/next-issue backend     # then: /clear and repeat, per area
-/architecture           # when the board is empty
-```
+- For a new personal repository run `/new-project`. It includes labels and a linked Projects v2 board.
+- For an existing repository run `/project-board`. It reuses an open linked board. Check its statuses and add compatible [board conventions](skills/engineering/new-project/assets/AGENTS.md.template) to AGENTS.md before autonomous delivery.
+- Install the workflow roles, configure CI, and ensure the agent reads AGENTS.md. For Claude Code, import it from CLAUDE.md with `@AGENTS.md` if needed. Grant gh repository and Projects access. Organization repositories must designate the trusted approver login in AGENTS.md.
 
-### Issue lifecycle
+### Deliver work
 
-Each issue has one `area:*` and one `autonomy:*` label (`auto` or `supervised`).
+Skip phases that do not affect a decision or its proof.
 
-```mermaid
-flowchart LR
-    T[Todo] -->|/next-issue| P[In Progress] -->|PR opened| R[In Review] -->|merged| D[Done]
-    P -.->|blocked| H[Needs human]
-    R -.->|blocked or ready to merge| H
-    H -.->|you answer| T
+```text
+/design <brief>
+/architecture-review <proposal>
+/plan <approved design> and publish the issues to the board
+/next-issue backend
+/architecture
 ```
 
-| Autonomy     | Agent                                                                              | You                                     |
-| ------------ | ---------------------------------------------------------------------------------- | --------------------------------------- |
-| `auto`       | Delivers and squash-merges after review approves and CI is green                   | Nothing                                 |
-| `supervised` | Posts a plan and stops; after your approval, delivers and stops again before merge | Reply `Approved`, then review and merge |
+By default plan returns tasks in chat. Published issues need one `area:*`, one
+`autonomy:*`, numbered dependencies and a board status. Follow the
+[classification policy](skills/engineering/new-project/assets/AGENTS.md.template).
+Run next-issue explicitly in a fresh context for each issue. Use the same
+authenticated GitHub login for every run. Only that invocation delegates
+squash merge authority for the selected auto issue. Direct task-to-pr runs
+leave PRs open unless explicitly authorized.
 
-Use `supervised` for auth, schema, migrations, paid or personal-data calls, security config, deployment, and API contract changes. Use `auto` for the rest.
+| State | Agent | Human |
+| --- | --- | --- |
+| Auto | Deliver, verify independent approval on current revisions, CI and GitHub rules, then merge | Resolve any escalations |
+| Supervised plan | Post a plan and hold | Reply exactly `Approved` after the latest plan and scope edits, then run next-issue again |
+| Approved plan | Clear only this hold, deliver and stop at Ready to merge | Review, merge, clear the hold and confirm Done |
+| Technical hold | Record evidence and stop | Resolve the blocker, remove `needs-human` and restore Todo, In Progress or In Review as appropriate |
+
+Pending, absent and failed checks are distinct. Missing CI blocks the default
+board workflow. Update architecture documentation when system boundaries change.
+
+### Verify changes to these skills
+
+Run `python3 scripts/sync_plugins.py`, then `python3 -m unittest discover -s evals/engineering`.
+See [Engineering evaluations](evals/engineering/README.md) for model scenarios and token measurements.
 
 ## Citations
 

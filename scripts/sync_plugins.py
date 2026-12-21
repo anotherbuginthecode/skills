@@ -60,7 +60,7 @@ MARKETPLACE_OWNER = {"name": "Alessandro Mangone", "email": "alessandromangone.d
 # slash-command prefix (/<PLUGIN_NAME>:<skill-name>), so changing it changes
 # every installed skill's command.
 PLUGIN_NAME = "anotherbuginthecode"
-PLUGIN_VERSION = "0.6.0"
+PLUGIN_VERSION = "0.7.0"
 PLUGIN_DESCRIPTION = "All of Alessandro Mangone's Claude Code skills in one plugin, including the ones that live in their own repository. See the skills table in the README for what each one does."
 
 # Written next to the bundled skills so the next sync can say which external

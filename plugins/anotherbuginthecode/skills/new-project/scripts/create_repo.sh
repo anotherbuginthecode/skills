@@ -17,8 +17,8 @@ if [[ -z "$CONFIG" ]]; then
 fi
 
 REPO_NAME=$(jq -r '.repo_name' "$CONFIG")
-VISIBILITY=$(jq -r '.visibility' "$CONFIG")
-DESCRIPTION=$(jq -r '.description' "$CONFIG")
+VISIBILITY=$(jq -r '.visibility // "private"' "$CONFIG")
+DESCRIPTION=$(jq -er '.description | select(type=="string" and length > 0 and length <= 350)' "$CONFIG")
 
 if [[ -z "$REPO_NAME" || "$REPO_NAME" == "null" ]]; then
   echo "repo_name missing in config" >&2

@@ -1,0 +1,7 @@
+[
+  {"name":"area:docs","color":"0075CA","description":"Documentation"},
+  {"name":"area:security","color":"D93F0B","description":"Security-sensitive"},
+  {"name":"autonomy:auto","color":"C2E0C6","description":"Agent delivers end to end"},
+  {"name":"autonomy:supervised","color":"FBCA04","description":"Needs human approval before and after code"},
+  {"name":"needs-human","color":"E11D21","description":"Runtime signal for pending human action"}
+]

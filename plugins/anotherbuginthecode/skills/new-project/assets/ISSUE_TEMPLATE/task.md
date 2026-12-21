@@ -1,58 +1,28 @@
 ---
 name: Task
-about: One focused outcome that an agent can deliver without asking questions
+about: One independently verifiable outcome
 title: ""
 labels: []
 assignees: []
 ---
 
-<!--
-Add exactly one area label and one autonomy label (autonomy:auto|supervised).
-The task is ready when a new agent can finish it without asking product or technical questions.
--->
-
 ## Outcome
 
-<!-- What is true when this task is done. One or two sentences. -->
+<!-- What changes, for whom and why? -->
 
-## Requirements
+## Done when
 
-<!-- PRODUCT.md IDs this task delivers, for example PRD-SESS-01. -->
+<!-- Observable results and affected failures. Preserve applicable PRD, AC and INV IDs.
+Include authorization, bounds, abuse cases and error behavior when relevant. -->
 
--
+## Proof
 
-## Area
+<!-- Pair each criterion with a command or scenario and expected result. -->
 
-<!-- One of this repo's area labels. -->
+## Agent notes
 
-## Autonomy
-
-<!-- auto | supervised — reason. Use the classification rubric in AGENTS.md. -->
-
-Autonomy: <level> — <reason>
-
-## Depends on
-
-<!-- Issues that must be merged first. Write "None" if there are none. -->
-
-Depends on: #N
-
-## Acceptance criteria
-
-<!-- Each criterion is observable and testable. -->
-
-- [ ] Input bounds: <limits on size, count, length, format, and what happens beyond them>
-- [ ] Auth: <who may call this, and the response for a missing or wrong identity>
-- [ ] Error codes: <each failure and its status code or error code>
-- [ ] Abuse case: <one misuse attempt and the expected rejection>
-- [ ]
-
-## Out of scope
-
--
-
-## Proof required
-
-<!-- Tests, commands, browser checks, or other evidence the pull request must show. -->
-
--
+<!-- Apply exactly one area and one autonomy label. Use the board policy. -->
+Autonomy: <auto or supervised and reason>
+Depends on: None
+<!-- Replace None with prerequisite issue numbers such as #12, #14. -->
+<!-- Link the decided source. Include only task-specific constraints and scope exclusions. -->

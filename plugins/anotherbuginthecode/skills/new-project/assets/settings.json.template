@@ -1,16 +1,11 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm *)",
-      "Bash(npx *)",
-      "Bash(node *)",
-      "Bash(git *)",
-      "Bash(gh issue *)",
-      "Bash(gh pr *)",
-      "Bash(gh project *)",
-      "Bash(gh api *)",
-      "Bash(gh run *)",
-      "Bash(gh label *)"
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(gh issue view *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)"
     ],
     "deny": [
       "Bash(git push --force*)",

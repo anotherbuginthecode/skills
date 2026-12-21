@@ -1,43 +1,34 @@
 ---
 name: next-issue
-description: "Coordinates one iteration of the delivery loop: resumes or picks the next ready GitHub issue for an area, delivers it through /task-to-pr, applies the board's autonomy rules, and ends with a LOOP_STATUS line. Use to drive implementation one issue per fresh context."
+description: "Deliver or resume one GitHub issue for a board area. Explicit invocation delegates squash merge for that auto issue only."
+disable-model-invocation: true
 user-invocable: true
-argument-hint: "<area: infra|backend|frontend|security|docs>"
+argument-hint: "<area>"
 ---
 
 # Next issue
 
-Coordinate exactly one issue. Invoking this skill by name grants merge authority for `autonomy:auto` issues, as /task-to-pr requires. Never start a second issue. Follow "Board conventions" in AGENTS.md.
+Only run on explicit request. Resolve board policy, delivery and review roles from AGENTS.md. Check access, installed roles and the requested `area:*` against actual labels. Require a clean worktree and a healthy default branch. Block on missing configuration, failed CI or unknown status. Wait at most ten minutes for pending checks. Report absent CI and block unless policy explicitly permits local proof.
 
-## 1. Preflight
+## Select one
 
-- Be on main with a clean tree, then `git pull --ff-only`. Otherwise end with BLOCKED.
-- If the latest CI run on main failed, end with BLOCKED ("main is red").
+1. In the requested area resume In Review or In Progress first, using the existing branch and PR. Also scan supervised plan holds below. Skip other human holds. Break ties by lowest issue number.
+2. Otherwise take the lowest ready Todo without `needs-human`. For every candidate require exactly one area and autonomy label and all numbered prerequisites Done and merged. Block on ambiguous labels, unresolved references or cycles. Escalate sensitive work to supervised per policy. Never downgrade.
+3. If none qualify, distinguish human holds (NEEDS_HUMAN), waiting dependencies (BLOCKED) and no work (EMPTY).
 
-## 2. Resume or select
+## Supervision
 
-- Resume first: an issue labeled `area:<area>`, In Progress or In Review, without `needs-human`. Continue it from its branch and PR.
-- Otherwise pick the lowest-numbered Todo issue labeled `area:<area>` whose "Depends on" issues are all Done. If none, end with EMPTY.
-- `autonomy:supervised` with no comment from the repository owner starting with "Approved": post the plan as an issue comment, add `needs-human`, set status Needs human, end with NEEDS_HUMAN.
-- Move the issue to In Progress.
+Before starting supervised work or checking a plan hold, run `python3 <skill-dir>/scripts/plan_status.py N` from the checkout. Use the same GitHub account across runs. Supply `--approver LOGIN` only from trusted repository policy (required for organizations). After a human clears a technical hold on supervised work, post a fresh plan for approval before restarting.
 
-## 3. Deliver
+- PLAN on a new or changed scope: post one current plan ending `Awaiting plan approval`, then hold. Never reclassify another kind of hold.
+- WAIT: keep the hold until a fresh exact `Approved` from the owner or designated approver. Skip pending holds without reposting.
+- RESUME: verify scope still matches the plan. Only then clear this plan hold and resume.
+- HOLD or lookup error: require human action. Never clear a technical or merge hold.
 
-Run /task-to-pr for this single issue from the latest main. Dependencies are merged, so never stack.
+## Deliver
 
-## 4. Stop rules
+Move selected work to In Progress unless already In Review. Run the configured delivery role for this issue only, without merge authority or stacking. Resume existing proof and retry count. Keep open PRs In Review. For missing decisions or blocked review, comment the question and recommendation. For failed proof or exhausted fixes, report evidence and BLOCKED. End these blocker comments with `Human action required`. All holds set Needs human and `needs-human` and return NEEDS_HUMAN unless blocked.
 
-- Missing product or technical decision, or /review verdict Blocked: comment the problem, options, and your recommendation; add `needs-human`; set Needs human; end with NEEDS_HUMAN.
-- /test Fail or blocked, /review Request changes after two fix cycles, or CI red after two fixes: comment the blocker; add `needs-human`; set Needs human; end with BLOCKED. Never merge.
-- `autonomy:supervised` after an Approve verdict and green CI: comment "Ready to merge" with the proof; add `needs-human`; set Needs human; end with NEEDS_HUMAN. Do not merge.
+On pending CI after timeout leave the PR In Review and return BLOCKED. For supervised success, post proof ending `Ready to merge`, then hold for human merge. For auto only, apply the task-to-pr merge checks to the current PR, squash merge and verify merged, issue closed and board Done. Never mark incomplete work Done.
 
-## 5. Finish an auto issue
-
-- Squash-merge after an Approve verdict and green CI. Wait until GitHub reports it merged and check the PR says `Closes #N`.
-- A mistake that happened twice becomes a CLAUDE.md "Gotchas" line. A new hard-to-reverse decision becomes an ADR.
-
-## 6. Report
-
-Issue · PR · /test result · /review verdict and findings fixed/declined · CI · next ready issue.
-The last line is exactly one of:
-LOOP_STATUS: DONE | LOOP_STATUS: EMPTY | LOOP_STATUS: NEEDS_HUMAN | LOOP_STATUS: BLOCKED
+Report issue, PR, proof, review, CI and next action. End with exactly one line `LOOP_STATUS: DONE`, `LOOP_STATUS: EMPTY`, `LOOP_STATUS: NEEDS_HUMAN` or `LOOP_STATUS: BLOCKED`.

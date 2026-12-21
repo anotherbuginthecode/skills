@@ -1,56 +1,33 @@
 #!/usr/bin/env bash
-# Orchestrates the full new-project bootstrap: create repo, scaffold process
-# files, create labels, create the project board, generate SETUP.md, commit,
-# push. Every step is deterministic; the caller is responsible for having
-# already decided repo_name/description/labels/area_labels (agent judgment,
-# confirmed with the user) before writing the config file this script reads.
-#
-# Usage: bootstrap.sh --config <project-config.json>
+# Validate and render everything before creating remote resources.
 set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-CONFIG=""
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --config) CONFIG="$2"; shift 2 ;;
-    *) echo "Unknown argument: $1" >&2; exit 1 ;;
-  esac
-done
-
-if [[ -z "$CONFIG" ]]; then
-  echo "Usage: bootstrap.sh --config <project-config.json>" >&2
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+BOARD="$HERE/../../project-board/scripts"
+if [[ $# != 2 || $1 != --config ]]; then
+  echo "Usage: bootstrap.sh --config config.json" >&2
   exit 1
 fi
+for tool in jq gh python3 git; do command -v "$tool" >/dev/null; done
+gh auth status
+gh project list --owner @me --limit 1 --format json >/dev/null
 
-# Resolve to an absolute path before we cd into the new repo directory below.
-CONFIG="$(cd "$(dirname "$CONFIG")" && pwd)/$(basename "$CONFIG")"
-REPO_NAME=$(jq -r '.repo_name' "$CONFIG")
+config="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+repo=$(jq -er '.repo_name | select(test("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$"))' "$config")
+if [[ -e "$repo" || -L "$repo" ]]; then
+  echo "Destination already exists. Resume the existing checkout." >&2
+  exit 1
+fi
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+(cd "$stage" && "$HERE/scaffold_files.sh" --config "$config")
 
-echo "== 1/6 Creating repo =="
-"$SCRIPT_DIR/create_repo.sh" --config "$CONFIG"
-
-cd "$REPO_NAME"
-
-echo "== 2/6 Scaffolding process files =="
-"$SCRIPT_DIR/scaffold_files.sh" --config "$CONFIG"
-
-echo "== 3/6 Creating labels =="
-"$SCRIPT_DIR/create_labels.sh" --config "$CONFIG"
-
-echo "== 4/6 Creating project board =="
-"$SCRIPT_DIR/create_project_board.sh" --config "$CONFIG"
-
-echo "== 5/6 Generating SETUP.md =="
-python3 "$SCRIPT_DIR/generate_setup_md.py" --config "$CONFIG" SETUP.md
-
-echo "== 6/6 Committing and pushing =="
-git add .
+"$HERE/create_repo.sh" --config "$config"
+cd "$repo"
+cp -R "$stage/." .
+"$BOARD/create_labels.sh" --config "$config"
+"$BOARD/create_project_board.sh"
+git add .gitignore .github .claude/settings.json AGENTS.md CLAUDE.md PRODUCT.md SETUP.md
 git commit -m "chore: bootstrap repository process files"
 git push --set-upstream origin HEAD
-
-echo ""
-echo "Done. Repo: $(gh repo view --json url -q .url)"
-echo ""
-echo "--- SETUP.md (return this to the user as the skill's final step) ---"
+gh repo view --json url -q .url
 cat SETUP.md

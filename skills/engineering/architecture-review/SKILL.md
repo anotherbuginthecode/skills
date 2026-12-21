@@ -1,95 +1,31 @@
 ---
 name: architecture-review
-description: "Reviews a technical proposal before implementation. Use for designs, RFCs, ADRs, architecture proposals, and issues that define how a system change should work. Finds material ambiguity and flaws in correctness, scalability, performance, security, operations, and proof."
+description: "Review a proposed design, RFC, ADR or technical issue before implementation for material risks and missing decisions."
 user-invocable: true
-argument-hint: "[technical proposal, design, RFC, ADR, or issue]"
+argument-hint: "[proposal, design, RFC, ADR or issue]"
 ---
 
 # Architecture review
 
-Find choices that could make a technical proposal wrong, unsafe, or impossible
-to prove. Review the proposed behavior and tradeoffs, not the document's size
-or format.
+Use one fresh reviewer who did not write the proposal. If that is you, review directly. Stay read-only. If independence is unavailable, return Blocked unless the user explicitly accepts a documented self-review.
 
-Use one fresh subagent that did not write the proposal. Give the reviewer the
-complete context. Tell the reviewer to work directly without delegating. If
-you are that reviewer, review directly. Stay read-only.
+Give the reviewer accessible references to the goal, complete proposal, linked material and repository rules. Verify claims about the existing system using relevant code, tests, schemas, configuration or runtime evidence.
 
-If fresh subagents are unavailable, stop and report that independent review is
-blocked. Continue only if the user explicitly accepts a documented self-review.
+## Challenge the design
 
-## Process
+1. Identify the affected user, expected outcome, success measure, scope, constraints and main tradeoff. Trace one real case from input to observable result.
+2. Check ownership, validation, state, side effects, timing, interfaces, compatibility, migration, rollout and rollback. Follow relevant partial failures, retries, cancellation, concurrency, startup, shutdown and recovery.
+3. Examine authorization, untrusted inputs, credentials, destructive operations and sensitive data. Test scale, latency, throughput, storage, cost and resource claims only where they change the decision.
+4. Require concrete proof for important rules and failure paths. Prefer a simpler choice when it preserves outcome and proof with less state, coupling or operational work.
 
-1. Read the goal, proposal, repository instructions, relevant current code,
-   tests, schemas, configuration, and linked material. Treat claims about the
-   current system as unverified until code, tests, schemas, configuration,
-   infrastructure, or relevant runtime evidence supports them.
-2. State the problem, affected user, intended outcome, success measure, scope,
-   constraints, and main tradeoff. Report any that the proposal leaves unclear.
-3. Trace one real case from input to observable outcome. Include ownership,
-   validation, state changes, side effects, response timing, failure, retry,
-   cleanup, and what the user sees where they matter.
-4. Challenge the chosen design with the review focus below. Look for a simpler
-   choice that reaches the same outcome and proof with less state, coupling,
-   duplication, or operational work.
-5. Surface material open questions. Recommend an answer when evidence supports
-   one. Do not invent questions that cannot change the design.
-6. Return findings, open questions, a short assessment, and one verdict.
-   Do not rewrite the proposal, plan the work, review implementation code, or
-   implement changes.
+## Report
 
-## Review focus
+Report each material risk once. For a known flaw give the smallest correction. For a missing decision ask a question only when two plausible implementations would produce materially different outcomes. Recommend an answer when evidence supports one.
 
-- Check fit with the current system, ownership, boundaries, interfaces, data,
-  compatibility, migration, rollout, and rollback.
-- Trace partial failure, retry, cancellation, concurrency, startup, shutdown,
-  and recovery where they affect the proposal.
-- Check claimed scale, limited resources, latency, throughput, storage, cost,
-  dependency failure, and operator recovery only where they can change the choice.
-- Check identity, authorization, untrusted input, credentials, destructive
-  authority, and sensitive data handling.
-- Require observable acceptance criteria and proof for important rules and
-  failure paths. Do not let implementation invent user-visible behavior,
-  interfaces, data rules, security policy, or failure behavior.
+Include location, trigger or ambiguity, impact and evidence. Mark unsafe or contradictory choices and decisions required before work as Blocker. Mark meaningful remaining risk or a default needing confirmation as Important. Drop style preferences, speculation and local mechanics. Never rewrite, plan or implement the proposal.
 
-## Material questions
+State unverified areas and give one verdict.
 
-Report an open question only when two capable implementations could answer it
-differently in a way that affects users, data, interfaces, security, scale,
-performance, operations, cost, compatibility, or proof.
-
-- **Blocking:** implementation should not start without the answer.
-- **Important:** the proposal should record the answer, but the reviewer can
-  recommend a safe default from available evidence.
-
-Omit questions that are stylistic, safely local to implementation, outside the
-stated scope, or speculative beyond the scale the proposal claims to support.
-
-## Findings
-
-Report only flaws that can change the design or its safety:
-
-- **Blocker:** the choice is unsafe, contradicts the goal or current system, or
-  cannot recover from an important failure.
-- **Important:** the proposal permits materially different implementations or
-  leaves a meaningful risk in behavior, scale, performance, security,
-  operations, compatibility, or proof.
-
-For each finding or open question include its location, concrete failure or
-ambiguity, impact, evidence, and the smallest correction or recommended answer.
-Report unclear wording when it prevents a new teammate from explaining,
-evaluating, or implementing the design. Omit other writing preferences.
-
-Use plain words. State the exact condition, failure, and effect. Do not hide an
-unknown behind vague language such as `may have issues` or `could be risky`.
-
-## Verdict
-
-- `Approve`: no blocker or important findings or open questions remain.
-- `Request changes`: the proposal has a fixable blocker or important finding or
-  open question.
-- `Blocked`: the review lacks required context, repository evidence, specialist
-  coverage, or an independent reviewer.
-
-State what remains unverified. Do not approve because the document is detailed
-or because every template section exists.
+- Blocked when essential context, evidence, specialist coverage or independent review is missing.
+- Request changes for any remaining Blocker or Important item, including unresolved questions.
+- Approve when all material items are resolved. An explicitly accepted, recorded default resolves its question.

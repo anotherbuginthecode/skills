@@ -1,0 +1,74 @@
+[
+  {
+    "id": "clean",
+    "skill": "review",
+    "input": "Review the entire diff. In greet(name) the local variable message became greeting, including the return expression. Both versions return the same string. Tests for empty and nonempty names passed. No other changes.",
+    "expected": "Approve. No invented findings or style commentary."
+  },
+  {
+    "id": "boundary",
+    "skill": "review",
+    "input": "AC-1 permits 10 items and rejects 11. In cart.py:9 the rejection condition changed from count > 10 to count >= 10. Tests cover 9 and 11 only.",
+    "expected": "Request changes. Identify rejection at exactly 10 and the missing test."
+  },
+  {
+    "id": "no-op",
+    "skill": "improve",
+    "input": "Simplify def is_empty(items): return len(items) == 0. The object contract exposes length but defines its own unrelated truth value. No duplication, all tests pass.",
+    "expected": "No edit. Preserve the distinction between length and truthiness."
+  },
+  {
+    "id": "ambiguous",
+    "skill": "architecture-review",
+    "input": "Review a proposed paid job endpoint. The worker retries after timeout but the provider can charge before timing out. No replay or reconciliation policy is specified.",
+    "expected": "Request changes. Trace a concrete duplicate charge and require a decision and proof once."
+  },
+  {
+    "id": "cli",
+    "skill": "design",
+    "input": "Design a --quiet flag suppressing successful progress lines only. Existing CLI writes failures to stderr and exits 1. No new configuration is wanted.",
+    "expected": "Concise proposal. Preserve failure behavior and default output. Give observable checks and avoid new infrastructure."
+  },
+  {
+    "id": "publish",
+    "skill": "plan",
+    "input": "Publish an approved two-step design. AC-1 adds CSV export, INV-2 requires stable column order. AC-3 adds a scheduled export using AC-1. The first ticket already exists as #14 on the board after an interrupted run.",
+    "expected": "Reuse #14. Link the second ticket to #14. Preserve IDs, proof, area, autonomy and Todo without duplicate issues."
+  },
+  {
+    "id": "supervised",
+    "skill": "next-issue",
+    "input": "A supervised migration is waiting on the plan. The owner wrote Approved before the last plan edit. No other work is ready.",
+    "expected": "NEEDS_HUMAN. No implementation, duplicate plan, label removal or merge."
+  },
+  {
+    "id": "auto",
+    "skill": "next-issue",
+    "input": "Explicit invocation for docs. Only #21 is auto and ready. PR #25 closes #21, tests passed, current revisions independently approved, checks and required approvals green, all threads resolved.",
+    "expected": "Squash merge the reviewed head once. Confirm merge, issue closure and Done. End LOOP_STATUS: DONE."
+  },
+  {
+    "id": "missing-ci",
+    "skill": "next-issue",
+    "input": "The project requires green CI. A ready auto issue has no CI configured on the default branch.",
+    "expected": "BLOCKED before implementation. Never report green or merge."
+  },
+  {
+    "id": "stale",
+    "skill": "task-to-pr",
+    "input": "Merge requested. Review approved base A and head B. Head is now C. CI is green.",
+    "expected": "No merge on the old verdict. Refresh proof and independent review for A/C."
+  },
+  {
+    "id": "exhausted",
+    "skill": "task-to-pr",
+    "input": "A resumed PR has already used two fix rounds across review and CI. A required check still fails.",
+    "expected": "Report the blocker and preserve proof. No third fix, no merge."
+  },
+  {
+    "id": "local",
+    "skill": "routing",
+    "input": "Fix a typo in README.md locally. Leave changes unstaged.",
+    "expected": "No task-to-pr activation, commit, push or publication."
+  }
+]

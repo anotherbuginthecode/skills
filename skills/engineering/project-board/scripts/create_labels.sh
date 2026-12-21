@@ -1,26 +1,31 @@
 #!/usr/bin/env bash
-# Create (or update) every label listed in the config on the repo in the
-# current directory. Idempotent: safe to re-run.
-# Usage: create_labels.sh --config <project-config.json>
+# Expand the complete label set before issuing any writes.
 set -euo pipefail
 
-CONFIG=""
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --config) CONFIG="$2"; shift 2 ;;
-    *) echo "Unknown argument: $1" >&2; exit 1 ;;
-  esac
-done
-
-if [[ -z "$CONFIG" ]]; then
-  echo "Usage: create_labels.sh --config <project-config.json>" >&2
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+if [[ ${1:-} != --config || -z ${2:-} || $# -gt 3 || ( $# == 3 && $3 != --preview ) ]]; then
+  echo "Usage: create_labels.sh --config config.json [--preview]" >&2
   exit 1
 fi
 
-jq -c '.labels[]' "$CONFIG" | while read -r label; do
-  name=$(jq -r '.name' <<<"$label")
-  color=$(jq -r '.color' <<<"$label")
-  description=$(jq -r '.description' <<<"$label")
-  gh label create "$name" --color "$color" --description "$description" --force
-  echo "Label ready: $name"
+labels=$(jq -e --slurpfile fixed "$HERE/../references/labels.json" '
+  ($fixed[0] | map(.name)) as $required |
+  (.labels // []) as $given |
+  if ($given | unique_by(.name | ascii_downcase) | length) != ($given | length)
+  then error("Duplicate label") else . end |
+  if all($given[];
+      (.name as $n | ($required | index($n)) != null or ($n | test("^area:[a-z0-9][a-z0-9._-]*$"))) and
+      (.name | length <= 50) and (.color | test("^[a-fA-F0-9]{6}$")) and
+      (.description | type == "string" and length > 0 and length <= 100))
+  then ($fixed[0] + [$given[] | select(.name as $n | $required | index($n) == null)])
+  else error("Invalid label name, color or description") end
+' "$2")
+
+if [[ ${3:-} == --preview ]]; then
+  echo "$labels"
+  exit 0
+fi
+jq -c '.[]' <<<"$labels" | while read -r label; do
+  gh label create "$(jq -r '.name' <<<"$label")" --color "$(jq -r '.color' <<<"$label")" \
+    --description "$(jq -r '.description' <<<"$label")" --force
 done

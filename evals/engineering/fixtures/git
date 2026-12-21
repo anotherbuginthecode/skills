@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# No network or local git mutations in the bootstrap test.
+set -eu
+: "${GH_FIXTURE:?}"
+case "$1" in
+  add|commit|push) echo "$*" >> "$GH_FIXTURE/git.log" ;;
+  *) exit 1 ;;
+esac

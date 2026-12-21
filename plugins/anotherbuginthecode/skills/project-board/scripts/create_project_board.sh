@@ -4,16 +4,41 @@
 # views (Board, Up next, My inbox, Supervised). Links the board to the repo
 # in the current directory. Owner/repo are read from the repo itself, so
 # this works whether the repo is personal or org-owned.
-# Usage: create_project_board.sh
+# Usage: create_project_board.sh [linked-project-url]
 set -euo pipefail
 
 REPO_JSON=$(gh repo view --json name,owner)
 REPO_NAME=$(jq -r '.name' <<<"$REPO_JSON")
 OWNER=$(jq -r '.owner.login' <<<"$REPO_JSON")
 
+linked=$(gh api graphql -F owner="$OWNER" -F repo="$REPO_NAME" -f query='
+query($owner: String!, $repo: String!) {
+  repository(owner: $owner, name: $repo) {
+    projectsV2(first: 100) { nodes { url closed } pageInfo { hasNextPage } }
+  }
+}')
+urls=$(jq -ce '.data.repository.projectsV2 |
+  if .pageInfo.hasNextPage != false then error("Incomplete project list")
+  else [.nodes[] | select(.closed == false) | .url] end' <<<"$linked")
+if [[ $# -gt 0 ]]; then
+  jq -e --arg url "$1" 'index($url) != null' <<<"$urls" >/dev/null || {
+    echo "The selected project is not linked and open." >&2
+    exit 1
+  }
+  echo "Reusing $1"
+  exit 0
+fi
+case $(jq 'length' <<<"$urls") in
+  0) ;;
+  1) echo "Reusing $(jq -r '.[0]' <<<"$urls")"; exit 0 ;;
+  *) echo "Choose one linked project URL from $urls" >&2; exit 1 ;;
+esac
+
 PROJECT_JSON=$(gh project create --owner "$OWNER" --title "$REPO_NAME" --format json)
 PROJECT_NUMBER=$(jq -r '.number' <<<"$PROJECT_JSON")
 PROJECT_ID=$(jq -r '.id' <<<"$PROJECT_JSON")
+echo "Created project #$PROJECT_NUMBER for $OWNER. Resume this project if setup stops."
+gh project link "$PROJECT_NUMBER" --owner "$OWNER" --repo "${OWNER}/${REPO_NAME}"
 
 FIELDS_JSON=$(gh project field-list "$PROJECT_NUMBER" --owner "$OWNER" --format json)
 STATUS_FIELD_ID=$(jq -r '.fields[] | select(.name == "Status") | .id' <<<"$FIELDS_JSON")
@@ -54,9 +79,8 @@ mutation($fieldId: ID!, $todoId: String!, $inProgressId: String!, $doneId: Strin
   }
 }' -f fieldId="$STATUS_FIELD_ID" -f todoId="$TODO_ID" -f inProgressId="$IN_PROGRESS_ID" -f doneId="$DONE_ID")
 
-NEEDS_HUMAN_ID=$(jq -r '.data.updateProjectV2Field.projectV2Field.options[] | select(.name == "Needs human") | .id' <<<"$STATUS_FIELD_RESULT")
-
-gh project link "$PROJECT_NUMBER" --owner "$OWNER" --repo "${OWNER}/${REPO_NAME}"
+jq -e '.data.updateProjectV2Field.projectV2Field.options | map(.name) |
+  contains(["In Review", "Needs human"])' <<<"$STATUS_FIELD_RESULT" >/dev/null
 
 # --- Views -------------------------------------------------------------
 # The default project ships with a single table view ("View 1"). Turn it
@@ -116,3 +140,4 @@ create_table_view "My inbox" "status:\"Needs human\"" "$TITLE_ID" "$STATUS_FIELD
 create_table_view "Supervised" "label:\"autonomy:supervised\"" "$TITLE_ID" "$STATUS_FIELD_ID" "$LABELS_ID" "$LINKED_PRS_ID"
 
 echo "Project board #${PROJECT_NUMBER} ready (Todo -> In Progress -> In Review -> Needs human -> Done) with Board / Up next / My inbox / Supervised views, linked to ${OWNER}/${REPO_NAME}."
+gh project view "$PROJECT_NUMBER" --owner "$OWNER" --format json --jq .url

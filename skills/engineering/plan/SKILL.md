@@ -1,96 +1,28 @@
 ---
 name: plan
-description: "Turns an approved design or decided brief into ordered tasks for separate agent runs. Use for implementation tasks, tracker tickets, or useful milestones. Do not use for one coding task or its short execution outline."
+description: "Split an approved design or decided brief into ordered, independently verifiable tasks. Publish tickets only on explicit request. Skip for a single coding task."
 user-invocable: true
 argument-hint: "<design, brief, issue, or request>"
 ---
 
 # Plan
 
-Create tasks that a new agent can finish without making product or technical decisions. Split work by working result, not by file, layer, or team boundary.
+Read the request, decided source, repository instructions and relevant code. If a missing decision affects behavior, contracts, security, operations, cost or proof, return the blocking question and recommendation to design. Leave reversible local choices to the implementer.
 
-## Process
+Split by working outcomes, each small enough for one agent run and PR. Assign shared contracts once. Separate refactoring if it hides a behavior change. Order dependencies, reject cycles and add milestones only for meaningful delivery boundaries. No standalone scaffolding without a verifiable result.
 
-1. Read the source, repository instructions, and relevant code.
-2. Stop and return to design if an unresolved choice would change behavior, interfaces, data, security, scale, performance, compatibility, operations, cost, or proof.
-3. Split the work into tasks that each deliver working behavior, fit one agent run, and produce one focused pull request.
-4. Keep shared contracts in one task. Do not make two tasks answer the same question independently.
-5. Separate refactoring when it would hide a behavior change.
-6. Order tasks by dependency. Add a milestone only when it creates a useful delivery or review boundary.
-7. Return the plan in chat. Create tracker tickets only when the user asks. Never write a plan document.
-8. Stop after planning. Do not implement.
+## Each task
 
-## Write for two readers
+- Title and purpose. Say what changes, for whom and why in plain words. Keep IDs and mechanics below.
+- Done when. Give only distinct observable outcomes, applicable failure cases and invariants. Preserve existing PRD, AC and INV identifiers and meanings.
+- Proof. Pair each outcome with a verified command or a specific scenario and expected result. If no runnable check exists, describe the check to add. Never invent commands.
+- Agent notes. Link the decided source, pinned when needed. Record task-specific constraints and likely scope mistakes. If the source is inaccessible, include the required decisions.
+- Depends on. Use task names in chat, issue numbers when published, or None.
 
-Each task is read by a human and executed by an agent.
+Remove repeated background. Can a reader explain the result and can a new agent deliver and verify it without a consequential decision?
 
-The first sections must let a human understand the task in under a minute. State the concrete problem, the result, and why it matters in everyday words. Do not use requirement IDs, implementation details, undefined project terms, or acronyms unfamiliar to the intended readers there.
+## Delivery
 
-Put task-specific decisions, interfaces, failure rules, and security constraints in Agent notes. Link the design or decided source for shared architecture and full requirement definitions. Use a repository path or URL that will resolve from the published ticket, and pin the decided version when later edits could change the contract. If no durable source exists, include the required shared decisions in Agent notes. Do not copy the whole source into every ticket.
+Default to chat. Never implement or create a plan file. Publish only if requested. Use the repository issue template, mapping the fields above once. For repositories using the autonomy board, confirm the target board, allowed labels and policy before writing. Apply exactly one area and one autonomy label per issue. Resolve prerequisites first, reuse matching tickets from the same plan, then verify issue links and Todo placement for new tickets. If any step fails, report existing links and pending work. Never duplicate a ticket on retry.
 
-A task stands alone when its purpose, boundary, dependencies, non-negotiable decisions, and proof are clear. It does not need to repeat background that the linked source already explains.
-
-## Task shape
-
-Use this compact shape. Omit optional sections that add no information.
-
-```markdown
-## <Plain action and result>
-
-### What are we building?
-In one to three short sentences, say what is wrong or missing and what will work after this task.
-
-### Why?
-In one or two short sentences, explain the practical value to a user, operator, or developer.
-
-### Done when
-- Three to seven observable results.
-
-### How to check
-Exact commands and required manual checks.
-
-### Agent notes
-- Depends on: <task titles, or None>
-- Source: <durable design, brief, issue, or request path/URL, pinned when needed>
-- Only the definitions, decisions, constraints, and failure behavior specific to this task.
-
-### Out of scope
-- Related work this task is likely to absorb by mistake.
-```
-
-## Writing rules
-
-- Use a short title that names an action and result.
-- Use familiar words and specific verbs.
-- Define a necessary technical term where it first appears. Otherwise replace it with observable behavior.
-- Say `sending the same event twice creates one reply`, not `prove idempotency`.
-- Say `the answer is supported by the cited document`, not `prove grounding`.
-- Do not add user stories by default. Add one only when it clarifies product behavior that the first two sections do not.
-- Keep implementation mechanics out of the first two sections.
-- Keep task-specific implementation choices in Agent notes. Leave interchangeable local mechanics to the implementing agent.
-- Preserve applicable `AC-n` and `INV-n` references in Done when or Agent notes without making a reader decode them to understand the task.
-- Aim for 250 to 500 words per ticket. Exceed 700 only when the extra text is required to prevent an unsafe or incompatible implementation. Otherwise split the task or link the shared source.
-- Do not repeat a fact in several sections.
-- Do not use slogans, metaphors, filler, or vague claims such as `robust`, `seamless`, `comprehensive`, and `future-proof`.
-
-## Boundaries
-
-- Do not split one working behavior into separate file or technical-layer tasks.
-- Do not create scaffolding or cleanup tasks without a checked outcome.
-- Do not hide unresolved decisions inside implementation tickets.
-- Keep each task small enough for one agent run and one focused review.
-- In Done when, state observable behavior and any internal rule that must hold.
-- In How to check, include exact commands and manual proof when automation cannot cover the behavior.
-- If the source uses requirement IDs, keep each ID attached to the same rule. Do not renumber or reuse it.
-
-Before returning the plan, read each task twice:
-
-1. Human pass: can someone explain what will change and why after reading only the title and first two sections?
-2. Agent pass: can a fresh agent find the source, identify dependencies and fixed decisions, implement the task, and prove it without asking a product or architecture question?
-
-Delete repeated background after both passes succeed.
-
-## Return
-
-Return the ordered tasks, their dependencies, and any decision that still
-blocks implementation. Do not add a separate summary that repeats the tasks.
+Return ordered tasks or published links with dependencies and blockers. Omit a second summary.

@@ -1,67 +1,28 @@
 ---
 name: task-to-pr
-description: "Completes one or more tasks. Creates one tested and reviewed pull request for each task. Use to implement, build, fix, or deliver tasks, tickets, pull requests, or a milestone."
+description: "Implement decided work and deliver tested GitHub pull requests. Use when PR delivery is requested, or delegated by next-issue. Skip local-only edits."
 user-invocable: true
-argument-hint: "<tasks, tickets, pull requests, or milestone>"
+argument-hint: "<tasks, tickets or milestone>"
 ---
 
 # Task to PR
 
-Take each task from a decided outcome to a tested and reviewed pull request. Keep one task, branch, and pull request focused on one result.
+One outcome per branch and PR. Read the ticket, repository policy and acceptance criteria. Confirm scope, authority and configured reviewer before writing. Respect supervised holds. For dependent PRs only, read [stacking](references/stacking.md). Independent tasks can proceed separately.
 
-Review the tasks first. Decide their order, note dependencies, and identify work that can run at the same time. Then make a short plan.
+## Deliver
 
-## Order dependent work
+1. Resume the matching branch, worktree and open PR if present. Otherwise branch from the updated default branch. Preserve user edits. Stop for unresolved product or technical decisions.
+2. Reuse existing conventions. Avoid speculative abstractions, unrelated cleanup, new dependencies or fallbacks without a demonstrated need. Update docs for changed contracts.
+3. Map criteria and invariants to observable checks. Discover real commands from repository instructions, manifests or CI. Test affected failures and unchanged behavior for refactors. Verify browser changes in a browser. Explain any missing automation and supply alternative evidence. Stop if required proof is unavailable.
+4. Commit and push passing changes. Create or update one PR with outcome, `Closes #N` for the target issue, and concise proof. Move the ticket to In Review.
+5. Invoke the configured independent review once per base/head pair (default `review`). Provide accessible references and proof. Record verdict and reviewed revisions. Block on missing independence or essential evidence.
+6. Wait up to ten minutes for CI and automated reviews. If pending at timeout, leave the PR open for a later run. Missing CI is never green. Require explicit repo policy permitting local proof instead for merge. Reply to findings, resolve addressed threads and explain declined findings.
+7. Batch valid corrections. Read and persist the fix count on the PR across runs. Allow two fix rounds total for review and CI. Repeat from step 3 after changes. On exhaustion report the blocker. Update proof on the PR and link it from the ticket. Report success only with passing checks, independent Approve and no unresolved findings.
 
-- Start independent tasks together when useful.
-- Start a dependent task only after each prerequisite has an open pull request, an independent `/review` verdict of `Approve`, and no known blocking finding.
-- Stack dependent work on the prerequisite branch. If a task has several unmerged prerequisites, stack those branches in dependency order before creating the dependent branch.
-- When a prerequisite branch or pull request base changes, update every dependent branch to that reviewed state. Repeat `/test` and `/review`.
-- After a prerequisite merges, retarget its stacked pull requests to the default branch. Repeat the proof against that base.
+## Merge checks
 
-## Phase 1: build the code
+Leave PRs open by default. In board mode only next-issue may merge. Direct merges require an explicit user request and repository permission.
 
-1. Create or reuse a branch and worktree for the task. Start independent work from the latest default branch and dependent work from its reviewed prerequisite or stacked base.
-2. Write the code.
-3. Use `/test` to prove the task works, affected failures are handled, and refactors preserve behavior.
-4. Commit and push the changes.
-5. Create or update one pull request on GitHub. Include a short summary and the current proof, then mark it ready for review.
-6. Move the ticket to the repository's review state, such as `In Review` or `Review`, when possible.
-7. Use `/review` with a fresh subagent that did not write the code.
-8. Fix valid problems, then repeat `/test` and `/review`. Commit and push every reviewed fix before continuing.
+Before each merge verify the target issue and closing link when applicable. Require independent `Approve` on current base and head, passing required checks, required GitHub approvals and zero unresolved threads. Refresh stale proof after any revision change. Never bypass repository rules. Pin the merge to the reviewed head and confirm GitHub reports merged before closing work.
 
-## Phase 2: pass the automated checks
-
-1. Use the GitHub CLI to wait for CI and automated code review when the repository uses them.
-2. Fix failures caused by your changes and valid review findings.
-3. If a fix needs a product or technical decision that the task does not contain, stop that task and report the missing decision.
-4. After changing code, repeat `/test` and `/review`.
-5. If you changed code, commit and push it. Update the pull request summary and proof when needed.
-6. Reply to every automated review finding. Say what you changed or why you made no change. Resolve the thread when it is fully addressed.
-7. Wait for the automated checks again.
-8. Repeat until all available checks pass and the automated review has no unresolved findings.
-9. Update the ticket with final proof and the pull request link when possible. Keep it in the repository's review state while the pull request is open.
-
-## Merge only when asked
-
-If the user asks for merges, merge pull requests in dependency order. Before each merge, confirm that:
-
-- automated checks pass;
-- the final `/review` verdict is `Approve`;
-- required approvals are present; and
-- no review thread remains unresolved.
-
-Explicitly naming `/codex-issue-coordinator` grants merge authority only for that coordinator's issue batch. Automatic skill selection does not grant merge authority.
-
-After a prerequisite merges, retarget its dependents to the default branch and update them to that base. Repeat `/test`, `/review`, CI, and automated review before merging. Never bypass repository rules. Wait until GitHub reports the pull request as merged before marking its ticket complete when possible. If the user did not ask for merges, leave the pull request open.
-
-## Return
-
-Continue with every task that can make progress. For each task, report the pull request, tests, review verdict, CI state, and any blocker.
-
-Without merge authority, stop when every task has a pull request with all
-available checks passing, a final `/review` verdict of `Approve`, and no
-unresolved automated review finding. Record required human approval or merge as
-the task blocker. With merge authority, stop when every in-scope pull request is
-merged and its ticket is complete when possible. If no task can move forward,
-state what is needed.
+Return PR, proof, verdict, CI and blockers per task. Continue unrelated ready work.

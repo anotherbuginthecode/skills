@@ -1,30 +1,14 @@
 ---
 name: improve
-description: "Makes existing code easier to understand without changing behavior. Use to simplify structure, remove duplication or dead code, improve names, or remove unnecessary abstractions."
+description: "Simplify existing code while preserving behavior. Use for focused refactoring, duplication, naming or dead code."
 user-invocable: true
-argument-hint: "[code, files, diff, branch, or improvement focus]"
+argument-hint: "[files, diff or focus]"
 ---
 
 # Improve
 
-Make code easier to understand without changing what it does. Reduce the layers a reader must trace and the hidden state they must remember.
-
-## Process
-
-1. Identify the target from the request, current diff, or recently changed code.
-2. Read the target, its tests, and relevant surrounding code. State the behavior that must not change.
-3. If that behavior lacks tests, add focused coverage and run it against the unchanged code. Commit the passing test-only change before refactoring. If automated tests cannot exercise the behavior, explain why and give other evidence.
-4. Find unnecessary complexity, duplication, dead code, weak names, awkward boundaries, and abstractions that cost more than they help.
-5. Make focused improvements by deleting, deduplicating, renaming, simplifying, extracting, or inlining.
-6. Preserve public interfaces, data shapes, errors, and user-visible behavior unless the user explicitly asks to change them.
-7. Run tests and checks that cover behavior the refactor can affect. Report what improved, what behavior was preserved, and the evidence.
-
-## Return
-
-State what became simpler, what behavior stayed the same, and which checks prove it. Name any behavior that remains unverified.
-
-## Boundaries
-
-- Do not add product scope or absorb unrelated cleanup.
-- Prefer a few clear edits over a broad rewrite.
-- Preserve behavior even when a redesign would be easier.
+1. Identify the target from the request or current diff. Read the surrounding code and tests. State the observable behavior, interfaces, data and errors to preserve.
+2. Identify a concrete cost such as duplicated logic, hidden state, unnecessary indirection or an unclear name. If no demonstrable improvement exists, leave the code unchanged and say why.
+3. For uncovered behavior, add focused tests and run them on the original code first. Commit tests separately only when the workflow authorizes commits. If automation is impractical, explain why and provide other evidence.
+4. Make the smallest edits that remove the cost. Respect existing conventions and exclude unrelated cleanup or behavior changes.
+5. Rerun affected checks. Report the simplification, preserved behavior, evidence and any remaining gap.
