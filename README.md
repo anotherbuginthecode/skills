@@ -1,73 +1,155 @@
-# skills
+![Skills — a pixel art ladybug on a chip beside a terminal cursor](assets/cover.png)
 
-Alessandro Mangone's personal [Claude Code](https://claude.com/claude-code) skills marketplace: a growing collection of skills, built from scratch or adapted from real projects, published so they can be installed into any repository.
+# Skills for Claude Code and Codex
+
+Test a product idea, diagnose a bug or review a pull request. With GitHub Projects, `/next-issue` can take one ready issue through implementation, independent review, CI and merge.
+
+[Install](#install) · [SDLC](#engineering-workflow) · [Board setup](#set-up-once) · [Priorities](#priorities-and-readiness) · [Delivery](#one-issue-per-invocation) · [Definition of Done](#what-counts-as-done) · [Release](#release-and-validation) · [All skills](#available-skills)
+
+## Engineering workflow
+
+Start at the first unanswered question. Use one skill independently or follow a change through the software development lifecycle (SDLC). Only board delivery needs the full [GitHub setup](#set-up-once).
+
+### A feature from discovery to rollout
+
+> Support wants saved filters. Every time an operator opens a ticket and goes back to the queue, they have to rebuild the same filter.
+
+1. **Find the need.** [`/discover`](skills/engineering/discover/SKILL.md) asks whether filters must survive a new session. If Back is the only problem, restoring the previous view may be enough. Measure how often operators reapply filters today and agree on a target and time window.
+2. **Define the behavior.** [`/design`](skills/engineering/design/SKILL.md) records the proposal in `docs/queue-filters/design.md`. To test acceptance criterion `AC-1`, filter by “Open”, visit a ticket and press Back. The queue must still show only open tickets.
+3. **Challenge the proposal.** [`/architecture-review`](skills/engineering/architecture-review/SKILL.md) checks failure cases independently. What happens if an operator loses access to the queue while viewing a ticket?
+4. **Break down the work.** If the approved design needs several PRs, [`/plan`](skills/engineering/plan/SKILL.md) splits it into tasks. Carry `AC-1` and its browser test into the relevant issue. The plan stays in chat unless you ask to publish issues.
+5. **Choose what comes next.** [`/prioritize`](skills/engineering/prioritize/SKILL.md) weighs time lost rebuilding filters against other ready work. A production incident affecting the queue may take precedence.
+6. **Deliver one issue.** [`/next-issue`](skills/engineering/next-issue/SKILL.md) implements the change, tests Back in a browser and opens a linked PR. [`/review`](skills/engineering/review/SKILL.md) checks the diff. When required, [`/verify`](skills/engineering/verify/SKILL.md) independently exercises `AC-1` on the same revision.
+7. **Release and measure.** [`/release`](skills/engineering/release/SKILL.md) checks the candidate and prepares rollout and rollback steps. After deployment, compare repeated filtering with the baseline over the agreed window. If operators still rebuild filters, bring the evidence back to discovery.
+
+<details>
+<summary>Try the discovery interview without changing files or tickets</summary>
+
+```text
+/discover Support wants saved filters for the ticket queue
+```
+
+The agent checks available evidence, groups independent questions into rounds and recommends an answer to each. It waits for your confirmation of the brief. The next step can be a design, a small experiment or a decision to stop.
+
+</details>
+
+### Other starting points
+
+- **An unexplained failure** — [`/investigate #42`](skills/engineering/investigate/SKILL.md) compares a failing case with a control or traces the cause. During delivery, an unexplained defect needs a `CONFIRMED` diagnosis before edits.
+- **An unfamiliar system** — [`/architecture`](skills/engineering/architecture/SKILL.md) documents the implemented system in `ARCHITECTURE.md`. Use [`/audit reliability`](skills/engineering/audit/SKILL.md) to identify risks across the codebase.
+- **A focused refactor** — [`/improve src/queue`](skills/engineering/improve/SKILL.md) simplifies code while preserving behavior. Run `/review` in a fresh context to challenge the diff.
 
 ## Install
 
-```
+Examples use short commands. Choose one installation method per agent to avoid duplicate commands.
+
+### Claude Code plugin
+
+```text
 /plugin marketplace add anotherbuginthecode/skills
 /plugin install anotherbuginthecode@anotherbuginthecode
 ```
 
-This installs every skill in the tables below at once, each as
-`/anotherbuginthecode:<skill-name>` - see the "How to use" column for the
-exact command and arguments.
+The plugin includes the engineering skills and both journals. Prefix commands with `/anotherbuginthecode:`, as in `/anotherbuginthecode:discover`.
 
-Installed before 0.6.0, when the plugin was called `anotherbuginthecode-skills`?
-Switch with:
+### Codex and other agents
 
-```
-/plugin marketplace update anotherbuginthecode
-/plugin uninstall anotherbuginthecode-skills@anotherbuginthecode
-/plugin install anotherbuginthecode@anotherbuginthecode
+```sh
+git clone https://github.com/anotherbuginthecode/skills
+cd skills
+python3 scripts/install_global.py --dry-run
+python3 scripts/install_global.py
 ```
 
-### Any coding agent (Claude Code, Codex, ...), globally
+The [installer](scripts/install_global.py) links local engineering skills into `~/.agents/skills` and `~/.claude/skills`. Use `$discover` in Codex or `/discover` in Claude Code. Install the [journals](#available-skills) separately.
 
-Clone the repo and symlink every skill into each agent's user-level skills
-directory:
+<details>
+<summary>Manage global installations</summary>
 
+Keep the checkout in place. Edits take effect immediately. Rerun the installer after adding, renaming or removing skills. Use `--status` to inspect links, `--target ~/.cursor/skills` to add another directory or `--uninstall` to remove links managed by this checkout. Unrelated files and links stay untouched.
+
+</details>
+
+## GitHub Projects
+
+### Set up once
+
+Use Git, Bash, Python 3.9+, `jq` and an authenticated `gh` with repository and Projects access.
+
+- **New personal repository** — Run [`/new-project`](skills/engineering/new-project/SKILL.md) from the parent directory. It creates a private repository by default, templates, labels and a linked Projects v2 board. Follow the generated `SETUP.md`.
+- **Existing repository** — Run [`/project-board`](skills/engineering/project-board/SKILL.md) in the checkout. It reuses an open linked board when possible. Check its statuses and reconcile your `AGENTS.md` with the [board conventions](skills/engineering/new-project/assets/AGENTS.md.template).
+
+Before the first delivery, make sure the agent reads `AGENTS.md`. Claude Code can import it with `@AGENTS.md` in `CLAUDE.md`. Configure the [delivery and independent review roles](skills/engineering/new-project/references/roles.md). Organization repositories must name a trusted approver in `AGENTS.md`.
+
+Start with a clean worktree and a passing CI run on the default branch. For a new project, add real tests in the first human-led change. [`/new-project --ci`](skills/engineering/new-project/references/ci.md) can prepare CI for Python `unittest`, npm or Go in an existing checkout. Missing CI blocks delivery unless repository policy explicitly defines local proof.
+
+### Priorities and readiness
+
+**Ready** means one bounded outcome, observable acceptance criteria, a feasible way to prove them, settled decisions and merged prerequisites marked Done. Each issue needs exactly one `area:*` and one `autonomy:*` label. Changes to trust boundaries, data integrity, deployment or irreversible behavior require a reviewed design and supervised delivery.
+
+`/prioritize backend` recommends an order with evidence and tradeoffs. It leaves the board unchanged.
+
+- **P0** — Immediate material harm or a verified hard deadline.
+- **P1** — The next valuable outcome or a prerequisite that unlocks it.
+- **P2** — Work that can wait.
+
+To save the recommendation, run `/prioritize backend --apply`. It can create the optional **Priority** field and update ready **Todo** issues in scope. It preserves manual overrides, labels, status and dependencies.
+
+A blocked P0 stays blocked. When assigning new work, `/next-issue` reads the saved priorities in that order, then considers unranked items. The lowest issue number wins ties or determines the order when no compatible field exists.
+
+### One issue per invocation
+
+> **Merge permissions** — Explicitly invoking `/next-issue` authorizes a squash merge of the selected `autonomy:auto` issue once all checks pass. Use `--no-merge` to keep the PR open for a human. The choice is recorded on the issue and survives restarts.
+
+```text
+/next-issue #42 --no-merge
 ```
-git clone https://github.com/anotherbuginthecode/skills && cd skills
-python3 scripts/install_global.py            # --dry-run / --status / --uninstall
-```
 
-| Directory | Read by |
+This targets only `#42`. If it is ineligible, the agent reports why. Each run handles at most one issue, one branch and one PR. Use a fresh context per run and the same GitHub account across resumes.
+
+| Command | Selection |
 | --- | --- |
-| `~/.agents/skills` | Codex and other agents following the Agent Skills convention |
-| `~/.claude/skills` | Claude Code |
+| `/next-issue` | Resume eligible work in review, in progress or with an approved plan before selecting a ready Todo. |
+| `/next-issue backend` | Restrict selection to `area:backend`. |
+| `/next-issue #42` | Target one issue and apply the usual readiness and merge rules. |
+| `/next-issue --resume` | Resume existing work only. Never start a Todo. |
 
-Add more with `--target <dir>` (e.g. `--target ~/.cursor/skills`). One symlink
-per skill, so other skills already in those directories are never touched, and
-edits under `skills/` are live everywhere at once. Re-run after adding,
-renaming, or removing a skill. Skills installed this way are invoked without
-the plugin prefix (`/review`, `$review` in Codex); don't also keep the Claude
-plugin installed or Claude Code will list each skill twice.
+### Human approval
 
-`install_global.py` covers the skills under `skills/` only. For a linked
-skill that lives in its own repository, clone that repository and follow its
-README.
+The board tracks **Todo → In Progress → In Review → Done**. A hold moves the issue to **Needs human**, adds `needs-human` and records the action required.
 
-## Repository structure
+1. For `autonomy:supervised` work, the agent posts a plan and pauses. After the latest plan and scope changes, the owner or designated approver posts a new, unedited issue comment containing exactly `Approved`.
+2. Run `/next-issue #42` again. The agent checks the approval, clears that plan hold and resumes. A change in scope can require a new approval.
+3. After successful checks, supervised and `--no-merge` PRs stop at `Ready to merge`. A human reviews and merges the PR, clears the hold and confirms Done.
 
-The plugin is built from two sources:
+A human resolves technical holds, removes `needs-human` and restores the appropriate board status. Each run ends with one `LOOP_STATUS` value — `DONE`, `EMPTY`, `NEEDS_HUMAN` or `BLOCKED`. See the [delivery rules](skills/engineering/next-issue/SKILL.md) for when each applies.
 
-- **`skills/<category>/<skill-name>/`** - skills written in this repo, organized by category for anyone browsing it.
-- **`external-skills.json`** - skills that grew into their own repository (tests, examples, their own README), such as `dev-journal` and `fde-journal`. Each entry gives the repo, the skill folder in it, a category, and `ref`: the commit to ship, as a full sha.
+### What counts as done
 
-**`plugins/anotherbuginthecode/`** and **`.claude-plugin/marketplace.json`** are generated from them. A Claude Code plugin needs each skill's `SKILL.md` under `<plugin-root>/skills/<skill-name>/SKILL.md`, and it can only come from one repository, so neither a two-level `skills/<category>/<skill-name>/` tree nor skills spread across repositories can be a plugin directly. `scripts/sync_plugins.py` bridges this: it copies every skill from `skills/`, checks out each external skill at its `ref` (cached in `.cache/external/`, not committed) and copies it too, all into the single `anotherbuginthecode` plugin, so one install gets everything and every command reads `/anotherbuginthecode:<skill-name>`. It also regenerates `marketplace.json` and the skills table below.
+**Before merge**, every PR needs focused tests, current documentation, an independent `Approve`, passing checks, required GitHub approvals and no unresolved findings.
 
-To ship a newer version of an external skill, set its `ref` to the new commit and re-run the sync. It prints the old and new commit and a compare link for each external skill that changed.
+**Independent verification** is mandatory for supervised work, material integration risks and any case required by repository policy. `/verify` must return `PASS` against the acceptance criteria. One independent reviewer can perform both checks and must record separate verdicts. Refresh evidence whenever the base or head commit changes.
 
-Never hand-edit `plugins/`, `.claude-plugin/marketplace.json`, or the table below - after adding, renaming, or editing a skill under `skills/`, or changing `external-skills.json`, run:
+**Done** requires a verified merge into the default branch and the linked issue closed as completed. After an automatic merge the [completion check](skills/engineering/next-issue/scripts/check_done.py) matches the merged PR against the reviewed commits before the agent sets and confirms Done on the board.
 
-```
-python3 scripts/sync_plugins.py
-```
+## Release and validation
 
-Skills under `skills/deprecated/` and `skills/in-progress/` are excluded from the sync - they stay in the repo but are never published as installable plugins.
+`/release --dry-run` checks the candidate without creating files, tags or releases. It returns `READY`, `NOT_READY` or `BLOCKED`. Only `/release <version> --publish` requests publication, which requires a `READY` candidate and separate permission. Deployment needs its own authorization.
+
+| Milestone | Evidence |
+| --- | --- |
+| Released | Published version and artifacts match the intended commit. |
+| Deployed | The target environment runs that revision and passes health checks. |
+| Validated | The agreed user outcome meets the target over the observation window. |
+
+Keep this evidence in the release, environment and product measurements. The board needs no extra status labels. Use the [rollout checklist](skills/engineering/release/references/rollout.md) to watch for regressions and the [incident guide](skills/engineering/investigate/references/incident.md) when something breaks. Turn regressions into tests and recurring agent mistakes into evaluation cases.
 
 ## Available skills
+
+The plugin bundles the engineering workflow with [dev-journal](https://github.com/anotherbuginthecode/dev-journal) for daily work logs and [fde-journal](https://github.com/anotherbuginthecode/fde-journal) for anonymized project case studies.
+
+<details>
+<summary>Show all plugin commands, arguments and descriptions</summary>
 
 <!-- SKILLS_TABLE:START - generated by scripts/sync_plugins.py, do not edit by hand -->
 
@@ -102,131 +184,42 @@ Linked skills live in their own repository, with its own docs, examples, and tes
 
 <!-- SKILLS_TABLE:END -->
 
-## Engineering workflow
+</details>
 
-Use the short commands below for global installations. For the Claude plugin,
-prefix each command with `/anotherbuginthecode:`, e.g. `/anotherbuginthecode:next-issue backend`.
+## Upgrading existing projects
 
-### Set up once
+<details>
+<summary>Move an existing installation or project to 0.9.0</summary>
 
-- For a new personal repository run `/new-project`. It includes labels and a linked Projects v2 board.
-- For an existing repository run `/project-board`. It reuses an open linked board. Check its statuses and add compatible [board conventions](skills/engineering/new-project/assets/AGENTS.md.template) to AGENTS.md before autonomous delivery.
-- Install the workflow roles, configure CI, and ensure the agent reads AGENTS.md. For Claude Code, import it from CLAUDE.md with `@AGENTS.md` if needed. Grant gh repository and Projects access. Organization repositories must designate the trusted approver login in AGENTS.md.
-- Once the project has real tests, use `/new-project --ci` from its checkout to prepare a [CI workflow](skills/engineering/new-project/references/ci.md) for unittest, npm or Go. Verify the first default branch run before starting board delivery.
+Update the Claude Code plugin or refresh the checkout and rerun `python3 scripts/install_global.py`. The installer removes stale links managed by this repository. Keep the existing repository, board and approval restrictions.
 
-### Choose the shortest useful path
+- **Before 0.6.0** — Switch from the old plugin name with the commands below.
 
-| Situation | Start here | Expected result |
-| --- | --- | --- |
-| A request lacks evidence of user need | `/discover <idea>` | Confirmed brief, experiment or recommendation to stop |
-| A consequential choice remains | `/design <brief>` then `/architecture-review <proposal>` | Reviewed decision, tradeoffs and testable requirements |
-| A feature needs several issues | `/plan <approved design> and publish the issues to the board` | Ordered, linked issues. Without a publishing request the plan stays in chat |
-| Several issues compete for attention | `/prioritize <goal or area>` | Recommendation with evidence, dependencies and tradeoffs |
-| A bug has no proven cause | `/investigate #42` | Reproduction, cause or next diagnostic check |
-| An issue is ready | `/next-issue #42` | One tested and independently reviewed PR |
-| Acceptance is uncertain | `/verify <PR or requirement>` | Evidence per criterion and PASS, FAIL or BLOCKED |
-| Existing code needs assessment | `/audit reliability` | Evidence-backed risks and validation steps before planning fixes |
-| A version is ready for assessment | `/release --dry-run` | Readiness verdict, release notes, rollout and rollback |
+  ```text
+  /plugin marketplace update anotherbuginthecode
+  /plugin uninstall anotherbuginthecode-skills@anotherbuginthecode
+  /plugin install anotherbuginthecode@anotherbuginthecode
+  ```
 
-### Discovery example
+- **Before 0.8.0** — Replace `/task-to-pr` with `/next-issue` in `AGENTS.md` and `SETUP.md`, preserving the plugin prefix where used. Remove batch and stacked PR requirements. Add `--no-merge` to retain manual merging.
+- **Board policy** — Compare the [current template](skills/engineering/new-project/assets/AGENTS.md.template) with local readiness, verification and merge rules. Allow the agent to clear only the corresponding plan hold after verified approval. Existing labels suffice.
+- **Custom installations** — Check that `next-issue` can load `investigate` and `verify` from the same provider. Saved bootstrap configs use `workflow_skills.next_issue`. The generator accepts the old `task_to_pr` key for bundled and global defaults. In a custom role set, omitted or disabled delivery stays disabled. See [role options](skills/engineering/new-project/references/roles.md).
 
-For “add a dashboard”, discover first checks the current product, feedback and
-usage data. It asks all independent decisions in the same round. For example,
-if support requests document a recurring reconciliation delay, it might ask
-whether to focus on operators and whether to rule out new paid services.
-Each question comes with a recommendation. Only after the user identifies
-the audience can the agent ask which part of that audience's workflow to
-measure. The agent waits for explicit confirmation of the resulting brief.
-No ticket, design or implementation is created during the interview.
+</details>
 
-### Priorities and readiness
+## Maintaining the skills
 
-`/prioritize` is read-only. `/prioritize backend --apply` can create the optional
-Projects single-select field Priority and update in-scope ready Todo items.
-P0 means immediate harm or a verified hard deadline, P1 the next valuable
-outcome or prerequisite, P2 deferrable work. Existing incompatible fields
-are left alone. Priority never overrides a hold or dependency.
+Edit [`skills/<category>/<name>/`](skills/) for local skills. To update a journal, pin its full commit SHA in [`external-skills.json`](external-skills.json). The sync script caches external checkouts in `.cache/external/` and reports a comparison link when a pin changes. It skips `skills/deprecated/` and `skills/in-progress/`.
 
-Ready work has one bounded outcome, observable criteria, feasible proof,
-settled decisions, merged dependencies and exactly one area and autonomy
-label. A high-impact change to trust boundaries, data integrity, deployment
-or irreversible behavior needs a reviewed design and supervised delivery.
-Follow the [classification policy](skills/engineering/new-project/assets/AGENTS.md.template).
+```sh
+python3 scripts/sync_plugins.py
+python3 -m unittest discover -s evals/engineering
+```
 
-### One issue per invocation
+The [sync script](scripts/sync_plugins.py) rebuilds `plugins/anotherbuginthecode/`, `.claude-plugin/marketplace.json` and the command table above. Make changes at the source so they survive regeneration. See [Engineering evaluations](evals/engineering/README.md) for model scenarios and token measurements.
 
-| Command | Scope |
-| --- | --- |
-| `/next-issue` | Resume eligible work first, then select a ready issue across areas |
-| `/next-issue backend` | Limit selection to `area:backend` |
-| `/next-issue #42` | Work only on #42, subject to normal checks |
-| `/next-issue #42 --no-merge` | Deliver a reviewed PR for #42 and leave the merge to a human |
-| `/next-issue --resume` | Only resume existing work. Return EMPTY when nothing is in progress or on hold |
+## Credits
 
-Use a fresh context and the same authenticated GitHub account across runs.
-Combine either flag with an area or issue number. The default order is
-resumable work before Todo. Among ready Todo items use P0, P1, P2, then
-unset. Break ties by lowest issue number, also used without a compatible field.
-Numbered dependencies must already be merged. Each invocation handles
-one issue, one branch and one PR. Independent review remains mandatory.
+Alessandro Mangone ([@anotherbuginthecode](https://github.com/anotherbuginthecode)) maintains this collection.
 
-Explicit invocation delegates squash merge only for the selected auto issue.
-Use `--no-merge` to reserve the merge for a human across resumes. The agent
-records it on the issue and finishes in Needs human with the PR open.
-
-| State | Agent | Human |
-| --- | --- | --- |
-| Auto | Deliver, verify independent approval on current revisions, CI and GitHub rules, then merge | Resolve any escalations |
-| Supervised plan | Post a plan and hold | Reply exactly `Approved` after the latest plan and scope edits, then run next-issue again |
-| Approved plan | Clear only this hold, deliver and stop at Ready to merge | Review, merge, clear the hold and confirm Done |
-| Technical hold | Record evidence and stop | Resolve the blocker, remove `needs-human` and restore Todo, In Progress or In Review as appropriate |
-
-Pending, absent and failed checks are distinct. Missing CI blocks the default
-board workflow. Update architecture documentation when system boundaries change.
-
-### What counts as done
-
-Routine work needs focused checks and independent code review. Supervised
-changes, material integration risks and policy-mandated cases also require
-independent verification. The reviewer may perform both assessments but
-must record both verdicts against the same revisions. Recheck after changes.
-
-| Question | Authoritative evidence |
-| --- | --- |
-| Can we merge? | Current proof, independent review, required verification, checks and approvals |
-| Is the issue Done? | Correct PR merged into the default branch, matching reviewed revisions and issue closed as completed. Reflect that result on the board |
-| Was it released? | Published version and artifact matching the intended commit |
-| Was it deployed? | Actual environment revision and observed health |
-| Did it work for users? | Measured result against the agreed baseline and observation window |
-
-Keep labels for area, autonomy and human holds. Avoid duplicating CI, release
-or deployment state in labels. After auto merge the read-only
-[completion check](skills/engineering/next-issue/scripts/check_done.py)
-checks GitHub evidence before the agent sets Done.
-
-Release defaults to a read-only assessment. Only `/release <version> --publish`
-requests publication. It requires a READY candidate and release permissions.
-Deployment is separately authorized. Follow [rollout checks](skills/engineering/release/references/rollout.md)
-and [incident guidance](skills/engineering/investigate/references/incident.md)
-when relevant. Turn regressions into tests, recurring agent mistakes into
-evaluation cases and operational gaps into monitors or runbook updates.
-Take unmet product outcomes back to discovery.
-
-### Upgrade existing projects to 0.9.0
-
-1. Update the plugin or rerun `python3 scripts/install_global.py` from the updated skills checkout. This removes stale symlinks managed by this repository.
-2. For upgrades from before 0.8.0, in AGENTS.md and SETUP.md replace the old `/task-to-pr` delivery command with `/next-issue`, keeping the plugin prefix where used. Remove any requirement to start a batch or stack PRs. Keep existing approval restrictions. Use `--no-merge` for the previous manual merge behavior.
-3. For projects with older board rules, allow only a verified plan approval to clear the corresponding hold. Review [the current template](skills/engineering/new-project/assets/AGENTS.md.template) before adopting auto merge. Do not rerun bootstrap.
-4. Saved bootstrap configs now use `workflow_skills.next_issue`. The generator accepts the former `task_to_pr` key for the bundled and global defaults. Disabled or omitted delivery in a custom role set stays disabled. Explicitly configure custom providers using [role options](skills/engineering/new-project/references/roles.md).
-5. Make sure next-issue can load investigate and verify from the same provider. Reconcile local readiness and verification rules with the current template. No new board labels are required.
-
-### Verify changes to these skills
-
-Run `python3 scripts/sync_plugins.py`, then `python3 -m unittest discover -s evals/engineering`.
-See [Engineering evaluations](evals/engineering/README.md) for model scenarios and token measurements.
-
-## Citations
-
-`architecture`, `architecture-review`, `design`, `improve`, `plan`, and the delivery steps in `next-issue` are adapted from [owainlewis/blueprint](https://github.com/owainlewis/blueprint).
-
-The discovery interview is inspired by Matt Pocock’s [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling). It applies dependency-aware question rounds to product decisions and validation.
+`architecture`, `architecture-review`, `design`, `improve`, `plan` and the delivery steps in `next-issue` adapt [owainlewis/blueprint](https://github.com/owainlewis/blueprint). Matt Pocock’s [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) inspired the discovery interview.
