@@ -80,11 +80,10 @@ Skills under `skills/deprecated/` and `skills/in-progress/` are excluded from th
 | `design` | Propose a feature or system change when consequential product or technical decisions remain. Use architecture for implemented systems. | `/anotherbuginthecode:design <feature, problem or brief>` |
 | `improve` | Simplify existing code while preserving behavior. Use for focused refactoring, duplication, naming or dead code. | `/anotherbuginthecode:improve [files, diff or focus]` |
 | `new-project` | Bootstrap a new GitHub repository with policy, templates, labels and a linked Projects v2 board. Explicit use only. | `/anotherbuginthecode:new-project [repo name, short description]` |
-| `next-issue` | Deliver or resume one GitHub issue for a board area. Explicit invocation delegates squash merge for that auto issue only. | `/anotherbuginthecode:next-issue <area>` |
+| `next-issue` | Deliver or resume one GitHub issue through a tested, independently reviewed PR. Explicit invocation permits squash merge for auto issues unless --no-merge is set. | `/anotherbuginthecode:next-issue [area \| #issue] [--resume] [--no-merge]` |
 | `plan` | Split an approved design or decided brief into ordered, independently verifiable tasks. Publish tickets only on explicit request. Skip for a single coding task. | `/anotherbuginthecode:plan <design, brief, issue, or request>` |
 | `project-board` | Set up labels and a GitHub Projects v2 board for an existing repository. Explicit use only. | `/anotherbuginthecode:project-board [linked project URL]` |
 | `review` | Read-only, independent review of code, diffs, commits or PRs for defects and missing proof. For proposals use architecture-review. | `/anotherbuginthecode:review [diff, branch, commit, PR, or file path]` |
-| `task-to-pr` | Implement decided work and deliver tested GitHub pull requests. Use when PR delivery is requested, or delegated by next-issue. Skip local-only edits. | `/anotherbuginthecode:task-to-pr <tasks, tickets or milestone>` |
 
 ### Productivity
 
@@ -123,10 +122,26 @@ Skip phases that do not affect a decision or its proof.
 By default plan returns tasks in chat. Published issues need one `area:*`, one
 `autonomy:*`, numbered dependencies and a board status. Follow the
 [classification policy](skills/engineering/new-project/assets/AGENTS.md.template).
-Run next-issue explicitly in a fresh context for each issue. Use the same
-authenticated GitHub login for every run. Only that invocation delegates
-squash merge authority for the selected auto issue. Direct task-to-pr runs
-leave PRs open unless explicitly authorized.
+
+### One issue per invocation
+
+| Command | Scope |
+| --- | --- |
+| `/next-issue` | Resume eligible work first, then select a ready issue across areas |
+| `/next-issue backend` | Limit selection to `area:backend` |
+| `/next-issue #42` | Work only on #42, subject to normal checks |
+| `/next-issue #42 --no-merge` | Deliver a reviewed PR for #42 and leave the merge to a human |
+| `/next-issue --resume` | Only resume existing work. Return EMPTY when nothing is in progress or on hold |
+
+Use a fresh context and the same authenticated GitHub account across runs.
+Combine either flag with an area or issue number. The default order is
+resumable work before Todo, then lowest issue number within each group.
+Numbered dependencies must already be merged. Each invocation handles
+one issue, one branch and one PR. Independent review remains mandatory.
+
+Explicit invocation delegates squash merge only for the selected auto issue.
+Use `--no-merge` to reserve the merge for a human across resumes. The agent
+records it on the issue and finishes in Needs human with the PR open.
 
 | State | Agent | Human |
 | --- | --- | --- |
@@ -138,6 +153,13 @@ leave PRs open unless explicitly authorized.
 Pending, absent and failed checks are distinct. Missing CI blocks the default
 board workflow. Update architecture documentation when system boundaries change.
 
+### Upgrade existing projects to 0.8.0
+
+1. Update the plugin or rerun `python3 scripts/install_global.py` from the updated skills checkout. This removes stale symlinks managed by this repository.
+2. In AGENTS.md and SETUP.md replace the old `/task-to-pr` delivery command with `/next-issue`, keeping the plugin prefix where used. Remove any requirement to start a batch or stack PRs. Keep existing approval restrictions. Use `--no-merge` for the previous manual merge behavior.
+3. For projects with older board rules, allow only a verified plan approval to clear the corresponding hold. Review [the current template](skills/engineering/new-project/assets/AGENTS.md.template) before adopting auto merge. Do not rerun bootstrap.
+4. Saved bootstrap configs now use `workflow_skills.next_issue`. The generator accepts the former `task_to_pr` key for the bundled and global defaults. Disabled or omitted delivery in a custom role set stays disabled. Explicitly configure custom providers using [role options](skills/engineering/new-project/references/roles.md).
+
 ### Verify changes to these skills
 
 Run `python3 scripts/sync_plugins.py`, then `python3 -m unittest discover -s evals/engineering`.
@@ -145,4 +167,4 @@ See [Engineering evaluations](evals/engineering/README.md) for model scenarios a
 
 ## Citations
 
-`architecture`, `architecture-review`, `design`, `improve`, `plan`, and `task-to-pr` are adapted from [owainlewis/blueprint](https://github.com/owainlewis/blueprint).
+`architecture`, `architecture-review`, `design`, `improve`, `plan`, and the delivery steps in `next-issue` are adapted from [owainlewis/blueprint](https://github.com/owainlewis/blueprint).

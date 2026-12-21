@@ -14,9 +14,11 @@ npm install --prefix .cache/evals --ignore-scripts js-tiktoken@1.0.21
 NODE_PATH="$PWD/.cache/evals/node_modules" node evals/engineering/tokens.cjs a819158
 ```
 
-Use a locally available baseline ref containing the same skills. The report
-counts complete SKILL.md files with o200k_base once per skill. Exclude generated
-copies, scripts and on-demand references. Measure actual session usage separately.
+Use a locally available baseline ref. The catalog comparison counts complete
+SKILL.md files with o200k_base, including added and removed skills. The
+separate next-issue totals add the references needed for each delivery path.
+Both exclude reviewer invocations, tool results and repository policy from
+the delivery path. Measure actual session usage separately.
 
 ## Model comparisons
 

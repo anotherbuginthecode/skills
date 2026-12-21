@@ -1,6 +1,8 @@
 import json
 import os
+import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,11 +38,33 @@ class SetupTest(unittest.TestCase):
         return [event for event in events if event[:2] == [group, method]]
 
     def test_bundle_matches_sources(self):
-        for skill in SKILLS.iterdir():
+        for manifest in SKILLS.glob("*/SKILL.md"):
+            skill = manifest.parent
             def files(folder):
                 return {p.relative_to(folder): (p.read_bytes(), os.access(p, os.X_OK))
                         for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
             self.assertEqual(files(skill), files(BUNDLE / skill.name), skill.name)
+
+    def test_delivery_entrypoint_and_references(self):
+        for root in (SKILLS, BUNDLE):
+            self.assertFalse((root / "task-to-pr/SKILL.md").exists())
+            entry = root / "next-issue"
+            skill = (entry / "SKILL.md").read_text()
+            self.assertIn("disable-model-invocation: true", skill)
+            self.assertNotIn("task-to-pr", skill)
+            refs = re.findall(r"\]\((references/[^)]+)\)", skill)
+            self.assertCountEqual(refs, ["references/delivery.md", "references/merge.md",
+                                         "references/supervised.md"])
+            for ref in refs:
+                self.assertTrue((entry / ref).is_file(), ref)
+            self.assertTrue((entry / "scripts/plan_status.py").is_file())
+
+    def test_evaluation_targets_exist(self):
+        cases = json.loads((HERE / "scenarios.json").read_text())
+        self.assertEqual(len(cases), len({c["id"] for c in cases}))
+        for case in cases:
+            if case["skill"] != "routing":
+                self.assertTrue((SKILLS / case["skill"] / "SKILL.md").is_file(), case["id"])
 
     def test_default_setup_in_bundle(self):
         self.scaffold(BUNDLE)
@@ -52,7 +76,9 @@ class SetupTest(unittest.TestCase):
         policy = (self.cwd / "AGENTS.md").read_text()
         self.assertEqual((self.cwd / "CLAUDE.md").read_text().strip(), "@AGENTS.md")
         self.assertIn(f"/{plugin}:review", policy)
-        self.assertIn(f"/{plugin}:task-to-pr", policy)
+        for rendered in (setup, policy):
+            self.assertIn(f"/{plugin}:next-issue", rendered)
+            self.assertNotIn("task-to-pr", rendered)
         self.assertIn("area:payments", policy)
         self.assertNotIn("{{", policy)
 
@@ -63,7 +89,46 @@ class SetupTest(unittest.TestCase):
         self.assertIn("tools@company", (self.cwd / "SETUP.md").read_text())
         policy = (self.cwd / "AGENTS.md").read_text()
         self.assertIn("/tools:check", policy)
-        self.assertNotIn("Delivery:", policy)
+        self.assertIn("Board delivery: disabled", policy)
+        self.assertIn("Board delivery is disabled", (self.cwd / "SETUP.md").read_text())
+
+    def test_legacy_delivery_migration(self):
+        for source, expected in [
+            ({"type":"global"}, "/next-issue"),
+            ({"type":"marketplace", "marketplace":"anotherbuginthecode/skills"}, "/anotherbuginthecode:next-issue")
+        ]:
+            with self.subTest(source=source):
+                self.config["workflow_skills"] = {
+                    "review": {"name":"review", "source":source},
+                    "task_to_pr": {"enabled":True, "name":"task-to-pr", "source":source},
+                }
+                self.scaffold()
+                for path in ["AGENTS.md", "SETUP.md"]:
+                    text = (self.cwd / path).read_text()
+                    self.assertIn(expected, text)
+                    self.assertNotIn("task-to-pr", text)
+
+    def test_conflicting_or_custom_legacy_roles_fail_before_writes(self):
+        roles = json.loads((SKILLS / "new-project/references/default-skills.json").read_text())
+        self.config["workflow_skills"] = roles
+        roles["task_to_pr"] = {"enabled":True, "name":"custom", "source":{"type":"local"}}
+        self.scaffold(success=False)
+        del roles["next_issue"]
+        self.scaffold(success=False)
+        self.assertFalse((self.cwd / "SETUP.md").exists())
+
+    def test_global_upgrade_removes_only_managed_symlink(self):
+        target = self.cwd / ".agents/skills"
+        target.mkdir(parents=True)
+        stale = target / "task-to-pr"
+        stale.symlink_to(SKILLS / stale.name)
+        other = target / "unrelated"
+        other.symlink_to(self.cwd / "elsewhere")
+        self.env["HOME"] = str(self.cwd)
+        self.run_script(sys.executable, ROOT / "scripts/install_global.py")
+        self.assertFalse(stale.is_symlink())
+        self.assertTrue(other.is_symlink())
+        self.assertEqual((target / "next-issue").resolve(), SKILLS / "next-issue")
 
     def test_global_symlink(self):
         (self.cwd / "new-project").symlink_to(SKILLS / "new-project")
@@ -71,6 +136,7 @@ class SetupTest(unittest.TestCase):
         self.scaffold(self.cwd)
         self.assertIn("/check", (self.cwd / "AGENTS.md").read_text())
         self.assertNotIn("/plugin", (self.cwd / "SETUP.md").read_text())
+        self.assertIn("Board delivery is disabled", (self.cwd / "SETUP.md").read_text())
 
     def test_previous_config_with_repo_only(self):
         roles = json.loads((SKILLS / "new-project/references/default-skills.json").read_text())

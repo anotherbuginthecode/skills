@@ -12,8 +12,8 @@
 ## Board conventions
 
 - Independent reviewer: `/{{REVIEW_SKILL}}`.
-{{#TASK_TO_PR}}- Delivery: `/{{TASK_TO_PR_SKILL}}`.
-{{/TASK_TO_PR}}- A missing role blocks board delivery. Get explicit permission for direct merges. Only explicit next-issue invocation delegates squash merge of its selected auto issue after all merge checks. Require green CI for merge.
+- Board delivery: {{DELIVERY}}.
+- Require both roles for board delivery. Only explicit next-issue invocation delegates squash merge of its selected auto issue after independent approval, green CI and all repository checks. Honor `--no-merge` across resumes.
 - One area ({{AREA_LABELS}}) and one autonomy label per issue. Fix missing decisions before classification.
 - Use `autonomy:supervised` for identity, secrets, security, untrusted or generated content, schema or data integrity, paid or personal-data calls, deployment, published API changes, irreversible actions and the first task setting a pattern. Use `autonomy:auto` otherwise. Escalate with a reason. Never downgrade.
 - Todo → In Progress → In Review → Done. Needs human requires `needs-human` and an action comment. Only fresh approval of the current plan by the owner or designated approver lets next-issue clear that hold. A human clears other holds and merges supervised PRs.

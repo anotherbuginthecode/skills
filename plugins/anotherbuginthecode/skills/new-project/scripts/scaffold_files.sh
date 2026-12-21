@@ -13,7 +13,7 @@ name=$(jq -er '.repo_name' "$2")
 description=$(jq -er '.project_description // .description | select(type=="string" and length > 0)' "$2")
 roles=$(python3 "$HERE/generate_setup_md.py" --config "$2" SETUP.md)
 review=$(jq -er '.review' <<<"$roles")
-delivery=$(jq -r '.task_to_pr // ""' <<<"$roles")
+delivery=$(jq -r 'if .next_issue then "`/\(.next_issue)`" else "disabled" end' <<<"$roles")
 
 mkdir -p .github/ISSUE_TEMPLATE .claude
 cp "$ASSETS/gitignore" .gitignore
@@ -23,7 +23,7 @@ printf '@AGENTS.md\n' > CLAUDE.md
 
 python3 "$HERE/render_template.py" "$ASSETS/AGENTS.md.template" AGENTS.md \
   "PROJECT_NAME=$name" "PROJECT_DESCRIPTION=$description" "AREA_LABELS=$areas" \
-  "REVIEW_SKILL=$review" "TASK_TO_PR=$(jq -r 'has("task_to_pr")' <<<"$roles")" "TASK_TO_PR_SKILL=$delivery"
+  "REVIEW_SKILL=$review" "DELIVERY=$delivery"
 python3 "$HERE/render_template.py" "$ASSETS/pull_request_template.md.template" .github/pull_request_template.md \
   "REVIEW_SKILL=$review"
 python3 "$HERE/render_template.py" "$ASSETS/PRODUCT.md.template" PRODUCT.md "PROJECT_NAME=$name"

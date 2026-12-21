@@ -8,9 +8,9 @@
       "plugin": "anotherbuginthecode"
     }
   },
-  "task_to_pr": {
+  "next_issue": {
     "enabled": true,
-    "name": "task-to-pr",
+    "name": "next-issue",
     "source": {
       "type": "marketplace",
       "marketplace": "anotherbuginthecode/skills",

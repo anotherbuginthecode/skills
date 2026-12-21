@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 DEFAULTS = Path(__file__).resolve().parents[1] / "references/default-skills.json"
-ROLES = {"review": "Code review", "task_to_pr": "Task to PR"}
+ROLES = {"review": "Code review", "next_issue": "Board delivery"}
 
 
 def identifier(value):
@@ -20,12 +20,27 @@ def resolve(config):
     roles = config.get("workflow_skills", defaults)
     if not roles.get("review"):
         raise ValueError("A reviewer is required")
+    # Earlier configs named the executor. Never enable a disabled role or
+    # silently replace an external workflow with different merge semantics.
+    if "task_to_pr" in roles:
+        if "next_issue" in roles:
+            raise ValueError("Configure only next_issue, not both delivery roles")
+        old = roles["task_to_pr"]
+        if old.get("enabled") is True:
+            source = old["source"]
+            bundle = defaults["next_issue"]["source"]
+            bundled = source["type"] == "marketplace" and {**bundle, **source} == bundle
+            if old["name"] != "task-to-pr" or not (bundled or source["type"] == "global"):
+                raise ValueError("Custom delivery provider requires explicit next_issue configuration")
+            roles = {**roles, "next_issue": {**old, "name": "next-issue"}}
     commands, steps = {}, []
     for key in ROLES:
         role = roles.get(key, {})
-        if key == "task_to_pr" and not role.get("enabled", False):
+        if key == "next_issue" and role.get("enabled") is not True:
             continue
         name = identifier(role["name"])
+        if key == "next_issue" and name != "next-issue":
+            raise ValueError("Use next-issue for board delivery")
         source = role["source"]
         kind = source["type"]
         if kind == "marketplace":
@@ -65,8 +80,8 @@ def main():
         parser.error(f"Invalid workflow configuration ({error})")
     lines = ["# One-time setup", ""]
     lines += [f"- {ROLES[k]} uses `/{v}`" for k, v in commands.items()]
-    if "task_to_pr" not in commands:
-        lines.append("- Board delivery is disabled until a delivery role is configured.")
+    if "next_issue" not in commands:
+        lines.append("- Board delivery is disabled.")
     lines += ["", "Run once per machine.", ""] + [f"    {step}" for step in steps]
     args.dest.write_text("\n".join(lines) + "\n")
     print(json.dumps(commands))

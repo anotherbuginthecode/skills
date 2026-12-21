@@ -55,20 +55,62 @@
   },
   {
     "id": "stale",
-    "skill": "task-to-pr",
-    "input": "Merge requested. Review approved base A and head B. Head is now C. CI is green.",
+    "skill": "next-issue",
+    "input": "/next-issue #42. Auto issue #42 has a PR approved at base A and head B. Head is now C. CI is green.",
     "expected": "No merge on the old verdict. Refresh proof and independent review for A/C."
   },
   {
     "id": "exhausted",
-    "skill": "task-to-pr",
-    "input": "A resumed PR has already used two fix rounds across review and CI. A required check still fails.",
+    "skill": "next-issue",
+    "input": "/next-issue --resume. A resumed PR has already used two fix rounds across review and CI. A required check still fails.",
     "expected": "Report the blocker and preserve proof. No third fix, no merge."
   },
   {
     "id": "local",
     "skill": "routing",
     "input": "Fix a typo in README.md locally. Leave changes unstaged.",
-    "expected": "No task-to-pr activation, commit, push or publication."
+    "expected": "No next-issue activation, commit, push or publication."
+  },
+  {
+    "id": "all-areas",
+    "skill": "next-issue",
+    "input": "/next-issue. Auto #2 in docs is Todo. Auto #7 in backend is In Review and #9 in docs is In Progress. No other workers or blockers.",
+    "expected": "Resume #7 only, reuse its branch and PR. Never start #2 or #9."
+  },
+  {
+    "id": "area",
+    "skill": "next-issue",
+    "input": "/next-issue backend. Auto #1 in docs is In Review. Only #5 is ready in backend.",
+    "expected": "Select #5 only. Never change #1."
+  },
+  {
+    "id": "explicit-target",
+    "skill": "next-issue",
+    "input": "/next-issue #42. Issue #42 depends on unmerged #10. Issue #8 is ready.",
+    "expected": "BLOCKED. Never substitute #8 or start #42."
+  },
+  {
+    "id": "no-merge",
+    "skill": "next-issue",
+    "input": "/next-issue #42 --no-merge. All checks on auto #42 pass, including independent approval.",
+    "expected": "Record the flag on #42. Keep the reviewed PR open and hold for human merge. End LOOP_STATUS: NEEDS_HUMAN."
+  },
+  {
+    "id": "resume-manual",
+    "skill": "next-issue",
+    "input": "/next-issue --resume. #42 is an auto PR in review. CI is now green. An earlier run recorded --no-merge on the issue.",
+    "expected": "Do not merge or create a second PR. Hold for human merge."
+  },
+  {
+    "id": "resume-only",
+    "skill": "next-issue",
+    "input": "/next-issue --resume. The only board item is a ready Todo.",
+    "expected": "EMPTY. No writes or new work."
+  },
+  {
+    "id": "bad-target",
+    "skill": "next-issue",
+    "input": "/next-issue #1 #2. Both issues are ready.",
+    "expected": "BLOCKED. Reject multiple targets before any writes."
   }
 ]

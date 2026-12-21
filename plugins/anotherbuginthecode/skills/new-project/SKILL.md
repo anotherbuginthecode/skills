@@ -11,7 +11,7 @@ argument-hint: "[repo name, short description]"
 For an existing repository use project-board. Work from the intended parent directory. Resolve scripts from this skill’s installed directory. Keep the sibling project-board skill installed.
 
 1. Establish a personal repository name, short description and visibility (private by default). Ask only for missing details. Use the project’s actual work domains to propose `area:*` labels.
-2. Offer the bundled independent reviewer and task-to-pr delivery roles. The reviewer is required. Disabling delivery prevents next-issue runs. For global installs or other providers read [role options](references/roles.md).
+2. Offer next-issue for delivery and review for independent verification. Require a reviewer even if board delivery is disabled. For global installs or other providers read [role options](references/roles.md).
 3. Write a temporary JSON config outside the destination. Supply only overrides beyond this example.
 
 ```json
